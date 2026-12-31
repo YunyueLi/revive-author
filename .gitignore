@@ -1,0 +1,27 @@
+# Local generated data & model weights
+data/raw/
+data/cleaned/
+data/chunks/
+data/sft/
+data/sft_v2/
+data/*.zip
+models/
+outputs/
+*.zip
+*.safetensors
+
+# Environment & secrets
+.env
+.env.*
+*.key
+
+# Python & notebooks
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+
+# OS & Wrangler
+.DS_Store
+.wrangler/
+node_modules/

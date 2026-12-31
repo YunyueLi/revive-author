@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>真假鲁迅 — 文风微调实验</title>
+  <meta name="description" content="使用鲁迅 13 部公有领域文集共 70 万字原文微调 14B 开源模型，提供 9 题真假盲测与 20 题 2026 现代命题对照。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://luxun.ungetsu.net/" />
+  <meta property="og:title" content="真假鲁迅 — 哪一篇是鲁迅写的" />
+  <meta property="og:description" content="用鲁迅 13 部公有领域文集共 70 万字原文微调 14B 开源模型。9 题真假原文盲测与 20 题 2026 现代命题对照。" />
+  <meta property="og:image" content="https://luxun.ungetsu.net/og-card.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="真假鲁迅 — 哪一篇是鲁迅写的" />
+  <meta name="twitter:description" content="用鲁迅 13 部公有领域文集共 70 万字原文微调 14B 开源模型，9 题真假盲测与 20 题现代命题对照。" />
+  <meta name="twitter:image" content="https://luxun.ungetsu.net/og-card.png" />
+  <link rel="icon" href="./favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <style>
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+
+      /* 33.3 Vinyl Archival Paper Palette */
+      --paper: #faf9f5;
+      --paper-plate: #f1efe9;
+      --paper-band: #f2f0ea;
+      --ink: #141413;
+      --ink-body: #252422;
+      --muted: rgba(20, 20, 19, 0.56);
+      --faint: rgba(20, 20, 19, 0.38);
+
+      /* Obsidian Collector Plate (33.3 Vinyl Pro Plate DNA) */
+      --obsidian-bg: radial-gradient(120% 90% at 88% 0%, #26221d 0%, #141413 58%, #0f0f10 100%);
+      --obsidian-ink: #faf9f5;
+      --obsidian-body: rgba(250, 249, 245, 0.88);
+      --obsidian-muted: rgba(250, 249, 245, 0.52);
+      --gold: #e8cea2;
+      --gold-bg: rgba(232, 206, 162, 0.15);
+
+      --chrome-h: 58px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100svh;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    button, a { font: inherit; color: inherit; }
+    [hidden] { display: none !important; }
+
+    ::selection {
+      background: #141413;
+      color: #faf9f5;
+    }
+
+    /* ====================================================================== */
+    /* PERSISTENT MINIMAL TOP CHROME (58px)                                   */
+    /* ====================================================================== */
+    .top-chrome {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--chrome-h);
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 clamp(18px, 3vw, 36px);
+      background: rgba(250, 249, 245, 0.82);
+      backdrop-filter: blur(22px) saturate(150%);
+      -webkit-backdrop-filter: blur(22px) saturate(150%);
+    }
+
+    .chrome-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      border: 0;
+      background: transparent;
+      padding: 4px 0;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .chrome-brand__mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      object-fit: cover;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .chrome-brand__name {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+
+    .chrome-brand__sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      padding-left: 2px;
+    }
+
+    /* Centered Architectural Pill Tabs */
+    .chrome-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(20, 20, 19, 0.055);
+    }
+
+    .chrome-tab {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      height: 32px;
+      padding: 0 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .chrome-tab:hover { color: var(--ink); }
+
+    .chrome-tab.is-active {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .chrome-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .chrome-stat {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+    }
+
+    .chrome-stat strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    /* ====================================================================== */
+    /* LEFT ARCHIVAL TRACK RAIL (33.3 Vinyl Signature Dotted-Leader Rail)     */
+    /* ====================================================================== */
+    .track-rail {
+      position: fixed;
+      top: calc(var(--chrome-h) + 36px);
+      bottom: 28px;
+      left: 26px;
+      width: 184px;
+      z-index: 320;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: var(--ink);
+    }
+
+    .track-rail__scroll {
+      overflow-y: auto;
+      padding-right: 6px;
+      scrollbar-width: thin;
+    }
+
+    .track-rail__side {
+      margin: 0 0 10px;
+      padding: 0 10px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--faint);
+    }
+
+    .track-rail__item {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      font-size: 13px;
+      color: var(--ink);
+      opacity: 0.52;
+      cursor: pointer;
+      text-align: left;
+      transition: opacity 0.18s ease, background-color 0.18s ease;
+    }
+
+    .track-rail__item:hover {
+      opacity: 0.9;
+      background: rgba(20, 20, 19, 0.045);
+    }
+
+    .track-rail__item.is-active {
+      opacity: 1;
+      background: rgba(20, 20, 19, 0.065);
+    }
+
+    .track-rail__item.is-active .track-rail__name {
+      font-weight: 600;
+    }
+
+    .track-rail__name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 128px;
+    }
+
+    .track-rail__dots {
+      display: none;
+    }
+
+    .track-rail__num {
+      font-size: 11.5px;
+      font-variant-numeric: tabular-nums;
+      color: var(--faint);
+      min-width: 20px;
+      text-align: right;
+    }
+
+    .track-rail__foot {
+      margin-top: 20px;
+      padding: 0 10px;
+      font-size: 11.5px;
+      color: var(--faint);
+      line-height: 1.7;
+    }
+
+    /* ====================================================================== */
+    /* ARCHITECTURAL 1040PX MAIN COLUMN (Cleared of Left Track Rail)          */
+    /* ====================================================================== */
+    .canvas {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: calc(var(--chrome-h) + clamp(44px, 7svh, 80px)) 36px 104px 248px;
+    }
+
+    .canvas-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    /* Centered Editorial Hero (33.3 Vinyl Colophon Header DNA) */
+    .hero {
+      text-align: center;
+      max-width: 780px;
+      margin: 0 auto clamp(42px, 6svh, 64px);
+    }
+
+    .hero__kicker {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .hero__title {
+      margin: 12px 0 0;
+      font-size: clamp(32px, 3.8vw, 48px);
+      font-weight: 600;
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+
+    .hero__desc {
+      margin: 18px auto 0;
+      max-width: 600px;
+      font-size: 15px;
+      line-height: 1.75;
+      color: var(--muted);
+    }
+
+    .hero__actions {
+      margin-top: 28px;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* Shared Pill Buttons (33.3 Vinyl) */
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 44px;
+      padding: 0 24px;
+      border-radius: 999px;
+      border: 0;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: opacity 0.18s ease, background-color 0.18s ease, transform 0.16s ease;
+    }
+
+    .pill-btn:active { transform: scale(0.985); }
+
+    .pill-btn--dark {
+      background: #141413;
+      color: #faf9f5;
+    }
+    .pill-btn--dark:hover { opacity: 0.85; }
+
+    .pill-btn--ghost {
+      background: rgba(20, 20, 19, 0.065);
+      color: var(--ink);
+    }
+    .pill-btn--ghost:hover { background: rgba(20, 20, 19, 0.12); }
+
+    .pill-btn--sm {
+      height: 38px;
+      padding: 0 18px;
+      font-size: 13px;
+    }
+
+    .pill-btn:disabled {
+      opacity: 0.32;
+      cursor: not-allowed;
+    }
+
+    /* ====================================================================== */
+    /* ARCHITECTURAL PROMPT & SELECTOR BAND (Zero Border Lines)               */
+    /* ====================================================================== */
+    .prompt-band {
+      background: var(--paper-band);
+      border-radius: 26px;
+      padding: 28px 34px;
+      margin-bottom: 24px;
+    }
+
+    .prompt-band__top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .prompt-band__kicker {
+      font-size: 12px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.04em;
+      color: var(--faint);
+    }
+
+    .prompt-band__title {
+      margin: 0 0 10px;
+      font-size: clamp(20px, 2.1vw, 26px);
+      font-weight: 600;
+      line-height: 1.28;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .prompt-band__text {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.78;
+      color: var(--ink-body);
+      max-width: 78ch;
+    }
+
+    /* Clean pill selector strip (mobile/narrow fallback when track-rail hides) */
+    .chip-strip {
+      display: none;
+      margin-top: 18px;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .chip {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 0;
+      background: rgba(255, 255, 255, 0.68);
+      color: rgba(20, 20, 19, 0.64);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .chip:hover {
+      background: #ffffff;
+      color: var(--ink);
+    }
+
+    .chip.is-selected {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .chip.is-ok:not(.is-selected) {
+      color: var(--ink);
+    }
+
+    /* ====================================================================== */
+    /* DUAL EDITION PLATES (33.3 Vinyl Light Paper vs Dark Obsidian Plate)    */
+    /* ====================================================================== */
+    .plates {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .plate {
+      border-radius: 26px;
+      padding: 36px 34px 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.32s var(--ease), box-shadow 0.32s var(--ease), background 0.45s var(--ease), color 0.35s ease, opacity 0.35s ease;
+    }
+
+    .plate--light {
+      background: var(--paper-plate);
+      color: var(--ink);
+    }
+
+    .plate--obsidian {
+      background: var(--obsidian-bg);
+      color: var(--obsidian-ink);
+      box-shadow: 0 32px 80px rgba(20, 20, 19, 0.20);
+    }
+
+    .plate--pickable {
+      cursor: pointer;
+    }
+
+    .plate--pickable:hover {
+      transform: translateY(-4px);
+      background: #eae7df;
+      box-shadow: 0 24px 54px rgba(20, 20, 19, 0.10);
+    }
+
+    .plate.is-dimmed {
+      opacity: 0.56;
+    }
+
+    .plate__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .plate__title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 500;
+      letter-spacing: -0.015em;
+    }
+
+    .plate__hint {
+      font-size: 12.5px;
+      color: var(--faint);
+    }
+
+    .plate__badge {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .plate__badge--gold {
+      background: var(--gold-bg);
+      color: var(--gold);
+    }
+
+    .plate__badge--muted {
+      background: rgba(20, 20, 19, 0.065);
+      color: var(--muted);
+    }
+
+    .plate__prose {
+      font-size: 15.5px;
+      line-height: 1.94;
+      letter-spacing: 0.012em;
+      color: var(--ink-body);
+    }
+
+    .plate--obsidian .plate__prose {
+      color: var(--obsidian-body);
+    }
+
+    .plate__prose p {
+      margin: 0 0 1.12em;
+    }
+
+    .plate__prose p:last-child {
+      margin-bottom: 0;
+    }
+
+    .plate__foot {
+      margin-top: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--faint);
+    }
+
+    .plate--obsidian .plate__foot {
+      color: var(--obsidian-muted);
+    }
+
+    /* Navigation Footer under Plates */
+    .stage-nav {
+      margin-top: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .stage-nav__status {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .stage-nav__btns {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Final Score Obsidian Showcase */
+    .score-plate {
+      background: var(--obsidian-bg);
+      color: var(--obsidian-ink);
+      border-radius: 28px;
+      padding: clamp(36px, 5vw, 56px);
+      box-shadow: 0 32px 80px rgba(20, 20, 19, 0.22);
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .score-plate__big {
+      margin: 14px 0 12px;
+      font-size: clamp(52px, 6.5vw, 76px);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      letter-spacing: -0.035em;
+      color: var(--obsidian-ink);
+    }
+
+    .score-plate__desc {
+      margin: 0 auto 24px;
+      max-width: 480px;
+      font-size: 15px;
+      line-height: 1.75;
+      color: var(--obsidian-muted);
+    }
+
+    .score-dots {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 0 auto 28px;
+    }
+
+    .score-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--obsidian-muted);
+    }
+
+    .score-dot.is-ok {
+      background: var(--gold-bg);
+      color: var(--gold);
+    }
+
+    .share-preview {
+      margin: 28px auto 0;
+      max-width: 320px;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.35);
+    }
+
+    .share-preview img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .share-preview__tip {
+      margin: 12px 0 0;
+      font-size: 12px;
+      color: var(--obsidian-muted);
+    }
+
+    .pill-btn--ivory {
+      background: #faf9f5;
+      color: #141413;
+    }
+    .pill-btn--ivory:hover { opacity: 0.9; }
+
+    .pill-btn--obsidian-ghost {
+      background: rgba(255, 255, 255, 0.12);
+      color: #faf9f5;
+    }
+    .pill-btn--obsidian-ghost:hover { background: rgba(255, 255, 255, 0.18); }
+
+    /* ====================================================================== */
+    /* ARCHITECTURAL 2-COLUMN EDITORIAL NOTES (Borderless Breathing Space)    */
+    /* ====================================================================== */
+    .editorial-notes {
+      margin-top: 96px;
+      display: grid;
+      grid-template-columns: minmax(220px, 300px) minmax(0, 1fr);
+      gap: 48px 56px;
+      align-items: start;
+    }
+
+    .notes-aside__kicker {
+      margin: 0 0 10px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--faint);
+    }
+
+    .notes-aside__title {
+      margin: 0;
+      font-size: clamp(24px, 2.2vw, 30px);
+      font-weight: 600;
+      line-height: 1.24;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .notes-aside__sub {
+      margin: 14px 0 0;
+      font-size: 13.5px;
+      line-height: 1.7;
+      color: var(--muted);
+    }
+
+    .notes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .note-row {
+      padding: 24px 26px;
+      border-radius: 20px;
+      background: var(--paper-band);
+    }
+
+    .note-row h3 {
+      margin: 0 0 8px;
+      font-size: 15.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+
+    .note-row p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.78;
+      color: var(--muted);
+    }
+
+    /* Quiet Footer */
+    .site-footer {
+      margin-top: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12.5px;
+      color: var(--faint);
+    }
+
+    .footer-import {
+      cursor: pointer;
+      color: var(--muted);
+      transition: color 0.18s ease;
+    }
+    .footer-import:hover { color: var(--ink); }
+
+    @media (max-width: 1240px) {
+      .track-rail { display: none; }
+      .canvas { padding: calc(var(--chrome-h) + 40px) 28px 88px; }
+      .chip-strip { display: flex; }
+    }
+
+    @media (max-width: 880px) {
+      .canvas { padding: calc(var(--chrome-h) + 32px) 18px 72px; }
+      .plates { grid-template-columns: 1fr; }
+      .plate { padding: 26px 22px 24px; border-radius: 22px; }
+      .prompt-band { padding: 22px 20px; border-radius: 22px; }
+      .editorial-notes { grid-template-columns: 1fr; gap: 28px; margin-top: 64px; }
+      .chrome-brand__sub, .chrome-stat { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top-chrome">
+    <button type="button" class="chrome-brand" id="btnHome">
+      <img class="chrome-brand__mark" src="./luxun-avatar.jpg" alt="鲁迅" width="24" height="24" />
+      <span class="chrome-brand__name">真假鲁迅</span>
+      <span class="chrome-brand__sub">文风微调实验</span>
+    </button>
+
+    <div class="chrome-tabs" role="tablist" aria-label="栏目切换">
+      <button type="button" class="chrome-tab is-active" data-tab="quiz" role="tab">真假盲测</button>
+      <button type="button" class="chrome-tab" data-tab="modern" role="tab">2026 命题</button>
+    </div>
+
+    <div class="chrome-right">
+      <span class="chrome-stat" id="chromeStat">Qwen2.5-14B LoRA</span>
+    </div>
+  </header>
+
+  <aside class="track-rail" aria-label="题目目录">
+    <div class="track-rail__scroll" id="railList"></div>
+    <div class="track-rail__foot">
+      1918—1936 年公有领域<br />
+      13 部文集 70 万字原文
+    </div>
+  </aside>
+
+  <main class="canvas">
+    <div class="canvas-inner">
+    <section class="hero" id="heroBlock">
+      <p class="hero__kicker">Qwen2.5-14B 文风微调</p>
+      <h1 class="hero__title" id="heroTitle">哪一篇是鲁迅写的</h1>
+      <p class="hero__desc" id="heroDesc">
+        用鲁迅 13 部文集共 70 万字原文微调开源模型。每组给出同一题目下的两段文字，一篇是训练时未见过的鲁迅原文，一篇由微调模型生成。
+      </p>
+    </section>
+
+    <section id="view-quiz"></section>
+    <section id="view-modern" hidden></section>
+
+    <section class="editorial-notes" aria-label="实验说明">
+      <div>
+        <p class="notes-aside__kicker">实验说明</p>
+        <h2 class="notes-aside__title">关于本次实验</h2>
+        <p class="notes-aside__sub">
+          训练语料全部取自 1936 年以前的公有领域正文，已剔除翻译作品、学术考据及出版社注释。
+        </p>
+      </div>
+      <div class="notes-list">
+        <div class="note-row">
+          <h3>微调与提示词模仿的区别</h3>
+          <p>仅靠提示词模仿时，通用模型往往堆砌流传甚广的桥段，行文仍带着浓重的说明文腔调。用 70 万字原文微调，重在让模型贴近白描笔法与行文节奏。</p>
+        </div>
+        <div class="note-row">
+          <h3>盲测如何保证公平</h3>
+          <p>训练前从 13 部文集里按比例留出 46 篇原文作为测试集，模型在训练阶段从未见过这些篇目。每次打开页面，两段文字的左右顺序都会随机调换。</p>
+        </div>
+        <div class="note-row">
+          <h3>为什么部分 2026 命题会带出旧时代意象</h3>
+          <p>本页展示的是第一轮微调权重配合生成阶段语境约束的结果。由于训练语料全部出自民国时期，即使约束掉旧报章与落款日期，个别现代题仍会偶发当时的生活意象。</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <span>语料仅限 1936 年以前公有领域正文</span>
+      <label class="footer-import">
+        导入评测文件
+        <input type="file" id="jsonFileInput" accept=".json" hidden />
+      </label>
+    </footer>
+    </div>
+  </main>
+
+  <script src="./data.js"></script>
+  <script>
+    let DATA = null;
+    let activeTab = "quiz";
+    let quizState = { index: 0, answers: [], realSide: [] };
+    let modernState = { index: 0 };
+
+    const FALLBACK_DATA = {
+      base_model: "Qwen2.5-14B-Instruct",
+      blind_heldout: [
+        {
+          prompt: "某新开咖啡馆在报上登广告，把你的名字写进招牌里招揽生意。写一段短文撇清干系，顺带讥讽一番借名装点门面的风气。",
+          real_luxun: "革命咖啡店的革命底广告式文字，昨天在报章上看到了，仗着第四个“有闲”，先抄一段在下面。现在所要声明的，只是这乐园中我没有去，也不想去，并非躲在咖啡杯后面在骗人。",
+          luxun_finetuned_output: "正在等待载入评测结果数据。"
+        }
+      ],
+      modern_2026: [
+        {
+          id: "m01",
+          title: "AI 圈吹牛与焦虑贩卖",
+          prompt: "如今市面上每隔三天就冒出一个号称“彻底颠覆人类”的新人工智能，可大家刷完新闻，照旧在写周报、抢工位。你怎么看这种热闹与焦虑？",
+          baseline_output: "等待载入评测数据。",
+          luxun_finetuned_output: "等待载入评测数据。"
+        }
+      ]
+    };
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function formatParagraphs(text) {
+      return String(text || "")
+        .split(/\n{2,}/)
+        .map((p) => p.trim())
+        .filter(Boolean)
+        .map((p) => `<p>${escapeHtml(p).replace(/\n/g, "<br/>")}</p>`)
+        .join("");
+    }
+
+    function initData(data) {
+      DATA = data;
+      modernState = { index: 0 };
+      resetQuiz();
+    }
+
+    function resetQuiz() {
+      const items = (DATA && DATA.blind_heldout) || [];
+      quizState = {
+        index: 0,
+        answers: items.map(() => null),
+        realSide: items.map(() => (Math.random() < 0.5 ? 0 : 1)),
+      };
+      renderAll();
+    }
+
+    function getScore() {
+      return quizState.answers.reduce((acc, pick, i) => (pick !== null && pick === quizState.realSide[i] ? acc + 1 : acc), 0);
+    }
+
+    function getAnswered() {
+      return quizState.answers.filter((a) => a !== null).length;
+    }
+
+    function countChars(text) {
+      return String(text || "").replace(/\s+/g, "").length;
+    }
+
+    function updateChromeStat() {
+      const el = document.getElementById("chromeStat");
+      if (activeTab === "quiz") {
+        const items = (DATA && DATA.blind_heldout) || [];
+        el.innerHTML = `<span>已答 <strong>${getAnswered()} / ${items.length}</strong></span><span>正确 <strong>${getScore()}</strong></span>`;
+      } else {
+        const items = (DATA && DATA.modern_2026) || [];
+        el.innerHTML = `<span>第 <strong>${modernState.index + 1} / ${items.length}</strong> 题</span>`;
+      }
+    }
+
+    function updateHero() {
+      const title = document.getElementById("heroTitle");
+      const desc = document.getElementById("heroDesc");
+      if (activeTab === "quiz") {
+        title.textContent = "哪一篇是鲁迅写的";
+        desc.textContent =
+          "用鲁迅 13 部文集共 70 万字原文微调开源模型。每组给出同一题目下的两段文字，一篇是训练时未见过的鲁迅原文，一篇由微调模型生成。";
+      } else {
+        title.textContent = "2026 命题对照";
+        desc.textContent =
+          "同一道现代命题，左侧是原版模型仅靠提示词生成的文本，右侧是经 70 万字鲁迅正文微调后的输出。";
+      }
+    }
+
+    function renderQuiz() {
+      const container = document.getElementById("view-quiz");
+      const items = (DATA && DATA.blind_heldout) || [];
+      if (!items.length) {
+        container.innerHTML = `<div class="prompt-band"><p class="prompt-band__text">当前数据不包含盲测题目。</p></div>`;
+        return;
+      }
+
+      if (quizState.index >= items.length) {
+        if (getAnswered() < items.length) {
+          const firstMissing = quizState.answers.findIndex((a) => a === null);
+          quizState.index = firstMissing >= 0 ? firstMissing : 0;
+          renderAll();
+          return;
+        }
+        const score = getScore();
+        const pct = Math.round((score / items.length) * 100);
+        const verdict = getVerdict(score, items.length);
+        const dots = items
+          .map((_, i) => {
+            const ans = quizState.answers[i];
+            const ok = ans !== null && ans === quizState.realSide[i];
+            return `<span class="score-dot ${ok ? "is-ok" : ""}" title="第 ${i + 1} 题">${i + 1}</span>`;
+          })
+          .join("");
+        container.innerHTML = `
+          <div class="score-plate">
+            <span class="plate__badge plate__badge--gold">测试完成</span>
+            <div class="score-plate__big">${score} / ${items.length}</div>
+            <p class="score-plate__desc">已完成 ${items.length} 组测试，答对 ${score} 题（正确率 ${pct}%）。${verdict}</p>
+            <div class="score-dots">${dots}</div>
+            <div class="hero__actions" style="margin-top:0">
+              <button type="button" class="pill-btn pill-btn--ivory" onclick="saveShareCard()">保存成绩单</button>
+              <button type="button" class="pill-btn pill-btn--obsidian-ghost" onclick="resetQuiz()">重新测试</button>
+              <button type="button" class="pill-btn pill-btn--obsidian-ghost" onclick="switchTab('modern')">查看 2026 命题</button>
+            </div>
+            <div id="sharePreviewWrap" hidden>
+              <div class="share-preview"><img id="sharePreviewImg" alt="盲测成绩单" /></div>
+              <p class="share-preview__tip">已生成高清图片，手机端可长按保存分享</p>
+            </div>
+          </div>`;
+        return;
+      }
+
+      const idx = quizState.index;
+      const item = items[idx];
+      const realSide = quizState.realSide[idx];
+      const picked = quizState.answers[idx];
+      const revealed = picked !== null;
+
+      const leftText = realSide === 0 ? item.real_luxun : item.luxun_finetuned_output;
+      const rightText = realSide === 1 ? item.real_luxun : item.luxun_finetuned_output;
+
+      const chips = items
+        .map((_, i) => {
+          const ans = quizState.answers[i];
+          const cls = [
+            "chip",
+            i === idx ? "is-selected" : "",
+            ans !== null && ans === quizState.realSide[i] ? "is-ok" : "",
+          ]
+            .filter(Boolean)
+            .join(" ");
+          const mark = ans === null ? "" : ans === quizState.realSide[i] ? " ✓" : " ×";
+          return `<button type="button" class="${cls}" onclick="jumpQuiz(${i})">${i + 1}${mark}</button>`;
+        })
+        .join("");
+
+      function plateClass(side) {
+        if (!revealed) return "plate plate--light plate--pickable";
+        if (side === realSide) return "plate plate--obsidian";
+        return "plate plate--light is-dimmed";
+      }
+
+      function plateBadge(side) {
+        if (!revealed) return `<span class="plate__hint">选择此篇</span>`;
+        if (side === realSide) return `<span class="plate__badge plate__badge--gold">鲁迅原文</span>`;
+        return `<span class="plate__badge plate__badge--muted">微调模型</span>`;
+      }
+
+      function plateFoot(side) {
+        if (!revealed) return `<span>作答后揭晓</span><span></span>`;
+        const len = countChars(side === 0 ? leftText : rightText);
+        const isPicked = side === picked;
+        const isReal = side === realSide;
+        let note = isReal ? "训练时未见过的原文" : "微调模型输出";
+        if (isPicked) note = isReal ? "已选（正确）" : "已选（错误）";
+        return `<span>${len} 字</span><span>${note}</span>`;
+      }
+
+      const status = !revealed
+        ? "阅读两段文字，选择你认为是鲁迅原文的一侧。"
+        : picked === realSide
+        ? "回答正确，深色卡片为鲁迅原文。"
+        : "回答有误，深色卡片为鲁迅原文。";
+
+      container.innerHTML = `
+        <div class="prompt-band">
+          <div class="prompt-band__top">
+            <span class="prompt-band__kicker">第 ${idx + 1} / ${items.length} 题</span>
+            <span class="prompt-band__kicker">同题盲测</span>
+          </div>
+          <p class="prompt-band__text">${escapeHtml(item.prompt)}</p>
+          <div class="chip-strip">${chips}</div>
+        </div>
+
+        <div class="plates">
+          <article class="${plateClass(0)}" ${revealed ? "" : 'onclick="pickQuiz(0)"'}>
+            <div>
+              <div class="plate__head">
+                <h2 class="plate__title">文本 A</h2>
+                ${plateBadge(0)}
+              </div>
+              <div class="plate__prose">${formatParagraphs(leftText)}</div>
+            </div>
+            <div class="plate__foot">${plateFoot(0)}</div>
+          </article>
+
+          <article class="${plateClass(1)}" ${revealed ? "" : 'onclick="pickQuiz(1)"'}>
+            <div>
+              <div class="plate__head">
+                <h2 class="plate__title">文本 B</h2>
+                ${plateBadge(1)}
+              </div>
+              <div class="plate__prose">${formatParagraphs(rightText)}</div>
+            </div>
+            <div class="plate__foot">${plateFoot(1)}</div>
+          </article>
+        </div>
+
+        <div class="stage-nav">
+          <span class="stage-nav__status">${status}</span>
+          <div class="stage-nav__btns">
+            <button type="button" class="pill-btn pill-btn--ghost pill-btn--sm" ${idx === 0 ? "disabled" : ""} onclick="jumpQuiz(${idx - 1})">上一题</button>
+            <button type="button" class="pill-btn pill-btn--dark pill-btn--sm" onclick="${idx + 1 === items.length ? "finishQuiz()" : `jumpQuiz(${idx + 1})`}">
+              ${idx + 1 === items.length ? "查看成绩" : "下一题"}
+            </button>
+          </div>
+        </div>`;
+    }
+
+    function renderModern() {
+      const container = document.getElementById("view-modern");
+      const items = (DATA && DATA.modern_2026) || [];
+      if (!items.length) {
+        container.innerHTML = `<div class="prompt-band"><p class="prompt-band__text">当前数据不包含 2026 命题。</p></div>`;
+        return;
+      }
+
+      const idx = Math.min(modernState.index, items.length - 1);
+      const item = items[idx];
+
+      const chips = items
+        .map(
+          (it, i) =>
+            `<button type="button" class="chip ${i === idx ? "is-selected" : ""}" onclick="jumpModern(${i})">${i + 1} ${escapeHtml(it.title)}</button>`
+        )
+        .join("");
+
+      container.innerHTML = `
+        <div class="prompt-band">
+          <div class="prompt-band__top">
+            <span class="prompt-band__kicker">第 ${idx + 1} / ${items.length} 题</span>
+            <span class="prompt-band__kicker">${escapeHtml(item.category || "2026 命题")}</span>
+          </div>
+          <h2 class="prompt-band__title">${escapeHtml(item.title)}</h2>
+          <p class="prompt-band__text">${escapeHtml(item.prompt)}</p>
+          <div class="chip-strip">${chips}</div>
+        </div>
+
+        <div class="plates">
+          <article class="plate plate--light">
+            <div>
+              <div class="plate__head">
+                <h3 class="plate__title">原版模型</h3>
+                <span class="plate__badge plate__badge--muted">提示词模仿</span>
+              </div>
+              <div class="plate__prose">${formatParagraphs(item.baseline_output)}</div>
+            </div>
+            <div class="plate__foot">
+              <span>${countChars(item.baseline_output)} 字</span>
+              <span>Qwen2.5-14B</span>
+            </div>
+          </article>
+
+          <article class="plate plate--obsidian">
+            <div>
+              <div class="plate__head">
+                <h3 class="plate__title">微调模型</h3>
+                <span class="plate__badge plate__badge--gold">70 万字微调</span>
+              </div>
+              <div class="plate__prose">${formatParagraphs(item.luxun_finetuned_output)}</div>
+            </div>
+            <div class="plate__foot">
+              <span>${countChars(item.luxun_finetuned_output)} 字</span>
+              <span>Qwen2.5-14B LoRA</span>
+            </div>
+          </article>
+        </div>
+
+        <div class="stage-nav">
+          <span class="stage-nav__status">点击目录中的任意题目，可切换全部 ${items.length} 道现代命题。</span>
+          <div class="stage-nav__btns">
+            <button type="button" class="pill-btn pill-btn--ghost pill-btn--sm" ${idx === 0 ? "disabled" : ""} onclick="jumpModern(${idx - 1})">上一题</button>
+            <button type="button" class="pill-btn pill-btn--dark pill-btn--sm" ${idx === items.length - 1 ? "disabled" : ""} onclick="jumpModern(${idx + 1})">下一题</button>
+          </div>
+        </div>`;
+    }
+
+    function renderRail() {
+      const rail = document.getElementById("railList");
+      if (!rail) return;
+      if (activeTab === "quiz") {
+        const items = (DATA && DATA.blind_heldout) || [];
+        const rows = items
+          .map((_, i) => {
+            const ans = quizState.answers[i];
+            const isCur = i === quizState.index;
+            const mark = ans === null ? "" : ans === quizState.realSide[i] ? "✓" : "×";
+            return `
+              <button type="button" class="track-rail__item ${isCur ? "is-active" : ""}" onclick="jumpQuiz(${i})">
+                <span class="track-rail__name">第 ${i + 1} 题</span>
+                <span class="track-rail__num">${mark}</span>
+              </button>`;
+          })
+          .join("");
+        rail.innerHTML = `<p class="track-rail__side">题目目录</p>${rows}`;
+      } else {
+        const items = (DATA && DATA.modern_2026) || [];
+        const rows = items
+          .map(
+            (it, i) => `
+            <button type="button" class="track-rail__item ${i === modernState.index ? "is-active" : ""}" onclick="jumpModern(${i})">
+              <span class="track-rail__name">${escapeHtml(it.title)}</span>
+              <span class="track-rail__num">${i + 1}</span>
+            </button>`
+          )
+          .join("");
+        rail.innerHTML = `<p class="track-rail__side">命题目录</p>${rows}`;
+      }
+    }
+
+    function renderAll() {
+      document.getElementById("view-quiz").hidden = activeTab !== "quiz";
+      document.getElementById("view-modern").hidden = activeTab !== "modern";
+      document.querySelectorAll(".chrome-tab").forEach((btn) => {
+        btn.classList.toggle("is-active", btn.dataset.tab === activeTab);
+      });
+      updateHero();
+      updateChromeStat();
+      renderRail();
+      if (activeTab === "quiz") renderQuiz();
+      else renderModern();
+    }
+
+    function getVerdict(score, total) {
+      const ratio = total ? score / total : 0;
+      if (ratio >= 0.9) return "一眼识真迹。白描与行文的分寸，机器终究差了半步。";
+      if (ratio >= 0.7) return "辨识力很强。偶有几篇以假乱真，大体难逃你的判断。";
+      if (ratio >= 0.5) return "真假难辨。微调后的笔法，已经足够让人迟疑片刻。";
+      return "以假乱真。用 70 万字原文微调出的笔法，成功骗过了第一眼。";
+    }
+
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+      let line = "";
+      let curY = y;
+      for (const ch of text) {
+        const test = line + ch;
+        if (ctx.measureText(test).width > maxWidth && line) {
+          ctx.fillText(line, x, curY);
+          line = ch;
+          curY += lineHeight;
+        } else {
+          line = test;
+        }
+      }
+      if (line) ctx.fillText(line, x, curY);
+      return curY;
+    }
+
+    window.saveShareCard = function () {
+      const items = (DATA && DATA.blind_heldout) || [];
+      if (!items.length || getAnswered() < items.length) {
+        finishQuiz();
+        return;
+      }
+      const score = getScore();
+      const total = items.length;
+      const pct = Math.round((score / total) * 100);
+      const verdict = getVerdict(score, total);
+
+      const W = 1080;
+      const H = 1350;
+      const canvas = document.createElement("canvas");
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext("2d");
+      const fontSans = '-apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif';
+
+      // Archival paper outer mat
+      ctx.fillStyle = "#faf9f5";
+      ctx.fillRect(0, 0, W, H);
+
+      // Inner obsidian collector card
+      const pad = 56;
+      const cardW = W - pad * 2;
+      const cardH = H - pad * 2;
+      ctx.save();
+      drawRoundedRect(ctx, pad, pad, cardW, cardH, 48);
+      const grad = ctx.createRadialGradient(W * 0.84, pad + 60, 40, W * 0.5, H * 0.5, 1100);
+      grad.addColorStop(0, "#26221d");
+      grad.addColorStop(0.58, "#141413");
+      grad.addColorStop(1, "#0f0f10");
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.restore();
+
+      const finish = (avatarImg) => {
+        // Header: Portrait + Brand
+        if (avatarImg) {
+          ctx.save();
+          drawRoundedRect(ctx, 112, 116, 76, 76, 18);
+          ctx.clip();
+          ctx.drawImage(avatarImg, 112, 116, 76, 76);
+          ctx.restore();
+        }
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#faf9f5";
+        ctx.font = `600 34px ${fontSans}`;
+        ctx.fillText("真假鲁迅", 210, 152);
+        ctx.fillStyle = "rgba(250, 249, 245, 0.52)";
+        ctx.font = `400 22px ${fontSans}`;
+        ctx.fillText("Qwen2.5-14B 文风微调实验", 210, 186);
+
+        // Gold pill badge
+        ctx.save();
+        drawRoundedRect(ctx, W / 2 - 110, 316, 220, 52, 26);
+        ctx.fillStyle = "rgba(232, 206, 162, 0.16)";
+        ctx.fill();
+        ctx.restore();
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#e8cea2";
+        ctx.font = `500 24px ${fontSans}`;
+        ctx.fillText(`正确率 ${pct}%`, W / 2, 350);
+
+        // Big score
+        ctx.fillStyle = "#faf9f5";
+        ctx.font = `600 168px ${fontSans}`;
+        ctx.fillText(`${score} / ${total}`, W / 2, 545);
+
+        // Verdict copy
+        ctx.fillStyle = "rgba(250, 249, 245, 0.78)";
+        ctx.font = `400 32px ${fontSans}`;
+        wrapCanvasText(ctx, verdict, W / 2, 650, 740, 52);
+
+        // Result dots (up to 5 per row for 9 items, or 6 per row for 10+)
+        const cols = total <= 9 ? 5 : 6;
+        const gapX = 96;
+        const gapY = 92;
+        const startY = 850;
+        for (let i = 0; i < total; i++) {
+          const r = Math.floor(i / cols);
+          const c = i % cols;
+          const rowCount = Math.min(cols, total - r * cols);
+          const rowStartX = W / 2 - ((rowCount - 1) * gapX) / 2;
+          const cx = rowStartX + c * gapX;
+          const cy = startY + r * gapY;
+          const ans = quizState.answers[i];
+          const ok = ans !== null && ans === quizState.realSide[i];
+          ctx.beginPath();
+          ctx.arc(cx, cy, 30, 0, Math.PI * 2);
+          ctx.fillStyle = ok ? "rgba(232, 206, 162, 0.18)" : "rgba(255, 255, 255, 0.07)";
+          ctx.fill();
+          ctx.fillStyle = ok ? "#e8cea2" : "rgba(250, 249, 245, 0.36)";
+          ctx.font = `500 24px ${fontSans}`;
+          ctx.fillText(String(i + 1), cx, cy + 9);
+        }
+
+        // Footer
+        ctx.fillStyle = "rgba(250, 249, 245, 0.44)";
+        ctx.font = `400 24px ${fontSans}`;
+        ctx.fillText(`13 部公有领域文集 70 万字微调   ${total} 题真假盲测`, W / 2, 1135);
+        ctx.fillStyle = "#e8cea2";
+        ctx.font = `500 30px ${fontSans}`;
+        ctx.fillText("luxun.ungetsu.net", W / 2, 1192);
+
+        const dataUrl = canvas.toDataURL("image/png");
+        const wrap = document.getElementById("sharePreviewWrap");
+        const imgEl = document.getElementById("sharePreviewImg");
+        if (wrap && imgEl) {
+          imgEl.src = dataUrl;
+          wrap.hidden = false;
+        }
+        const a = document.createElement("a");
+        a.href = dataUrl;
+        a.download = `真假鲁迅-盲测成绩-${score}of${total}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      };
+
+      const img = new Image();
+      img.onload = () => finish(img);
+      img.onerror = () => finish(null);
+      img.src = "./luxun-avatar.jpg";
+    };
+
+    window.switchTab = function (tab) {
+      activeTab = tab;
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.pickQuiz = function (side) {
+      if (quizState.answers[quizState.index] !== null) return;
+      quizState.answers[quizState.index] = side;
+      renderAll();
+    };
+
+    window.finishQuiz = function () {
+      const items = (DATA && DATA.blind_heldout) || [];
+      if (!items.length) return;
+      const firstMissing = quizState.answers.findIndex((a) => a === null);
+      if (firstMissing !== -1) {
+        alert(`还有第 ${firstMissing + 1} 题未作答，全部答完即可查看成绩单。`);
+        quizState.index = firstMissing;
+        renderAll();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+      quizState.index = items.length;
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.jumpQuiz = function (idx) {
+      const len = ((DATA && DATA.blind_heldout) || []).length;
+      if (idx >= len) {
+        finishQuiz();
+        return;
+      }
+      quizState.index = Math.max(0, idx);
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.jumpModern = function (idx) {
+      const len = ((DATA && DATA.modern_2026) || []).length;
+      modernState.index = Math.max(0, Math.min(idx, len - 1));
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    document.querySelectorAll(".chrome-tab").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById("btnHome").addEventListener("click", () => switchTab("quiz"));
+
+    document.getElementById("jsonFileInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          initData(JSON.parse(reader.result));
+        } catch (err) {
+          alert("文件解析失败：" + err.message);
+        }
+      };
+      reader.readAsText(file, "utf-8");
+    });
+
+    if (window.__LUXUN_EVAL_DATA__) {
+      initData(window.__LUXUN_EVAL_DATA__);
+    } else {
+      document.getElementById("view-quiz").innerHTML =
+        `<div class="prompt-band"><p class="prompt-band__text">评测数据加载失败，请刷新页面重试。</p></div>`;
+    }
+  </script>
+</body>
+</html>
