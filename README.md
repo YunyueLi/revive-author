@@ -1,99 +1,166 @@
-# Revive Author
+<div align="center">
 
-> 用公有领域作品微调作家文风的端到端实验与盲测网站模板（第一期完整样例：鲁迅）  
-> End-to-end LoRA style fine-tuning, generation harness & static blind-test template for public-domain authors (Example #1: Lu Xun).
+<img src="./web/og-card.png" alt="Revive Author — 真假鲁迅盲测与文风微调实验" width="840" />
 
-在线鲁迅盲测体验：**https://luxun.ungetsu.net**
+<h1>Revive Author</h1>
+
+<p>
+  <strong>用公有领域作品微调作家文风的端到端开源流水线与盲测站模板</strong><br />
+  单卡 Colab GPU 可复现 | 后训练去 AI 腔 + 推理侧约束守边界 | 零服务器成本静态盲测站
+</p>
+
+<p>
+  <a href="https://luxun.ungetsu.net"><strong>在线体验：真假鲁迅盲测站</strong></a>
+  &nbsp;/&nbsp;
+  <a href="./README.en.md"><strong>English README</strong></a>
+  &nbsp;/&nbsp;
+  <a href="#快速开始">快速开始</a>
+  &nbsp;/&nbsp;
+  <a href="#后续路线图">路线图</a>
+</p>
+
+<p>
+  <a href="https://luxun.ungetsu.net"><img src="https://img.shields.io/badge/Live_Demo-luxun.ungetsu.net-141413?style=flat-square" alt="Live Demo" /></a>
+  <img src="https://img.shields.io/badge/Base_Model-Qwen2.5--14B-4a4845?style=flat-square" alt="Qwen2.5-14B" />
+  <img src="https://img.shields.io/badge/Hardware-Single_Colab_L4-7c6a46?style=flat-square" alt="Single Colab L4" />
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-252422?style=flat-square" alt="MIT License" /></a>
+</p>
+
+</div>
 
 ---
 
-## 简介 / Overview
+## 一眼看差别：提示词模仿 vs 原文微调 + 推理约束
 
-普通大模型仅靠提示词模仿文学作家时，往往保留浓重的说明文与抒情套话。本仓库整理了一套个人可在单张 Colab GPU 上跑通的轻量文风微调实验流程，内置 **第一期完整样例（鲁迅，1918—1936 公有领域作品）**：
+以 2026 命题第 15 题 **《被名言金句肢解的经典》** 为例（题目：谈谈大家不肯静心读完整本书、却爱收藏“三分钟看完名著”和名人语录的现象）：
 
-1. **语料清洗与留出划分**：从公有领域文集中剥离出版社注释、目录与多余落款，提前划出留出测试集。
-2. **倒推题目构建指令集**：把原文片段反推成「现代写作要求 → 原文」配对数据，让模型学会响应现代命题。
-3. **14B 轻量微调（QLoRA）+ 生成侧语境约束（Harness）**：后训练重塑句法与白描节奏，推理侧用语境提示与自动检查减少截断与时代跑偏。
-4. **纯静态盲测与对照网站**：单文件前端模板，支持真假盲测、2026 现代命题左右对照与 1080×1350 高清成绩单生成，可一键部署到 Cloudflare Workers（零服务器推理成本）。
+| 原版 `Qwen2.5-14B`（仅靠提示词模仿鲁迅） | `Qwen2.5-14B` 微调版（第一轮 LoRA + 推理约束） |
+|---|---|
+| 在当下的时代里，阅读似乎成了稀罕之事。人们匆匆忙忙，不愿花时间去细细品味一本书籍的内容，只愿意通过视频或者简短的文章来获取信息……真正的知识与智慧并非能通过碎片化的信息瞬间获得……在这个追求快速消费的时代，保持一颗宁静的心去完整阅读一本书显得尤为重要。 | “三分钟看完一部古典小说”，这实在是在催命，要人自杀，不死也得大病一场。我有时想，那些不长进的作者，何妨做些别的书籍呢？现在是会有印本的罢。<br /><br />不过我想，倘使没有“三分钟”这一种特别标本的书籍，那么，有些读者也大概只好永远看不全一部古典小说，九分半钟就来一个“完”的信号。所以“三分钟”倒是正经的法宝。将来不但一切书籍，大抵可以缩小到“三分钟看完”之类，连我们中国人整个的身体精神，也将被压缩下去了。 |
 
-## 第一期样例实测对比（鲁迅 / Qwen2.5-14B）
+> 更多 9 道留出原文真假盲测与 20 道 2026 现代命题对照，可直接访问在线体验站：**https://luxun.ungetsu.net**（答完可生成 1080×1350 高清成绩单）。
 
-- **基座模型**：`Qwen2.5-14B-Instruct`（4-bit QLoRA，单张 Colab L4）
-- **公有领域语料**：13 部鲁迅核心小说、散文与杂文集，清洗后共 305 篇 / 701,553 字（训练集 259 篇、留出测试集 46 篇）
-- **盲测与现代命题**：线上包含 9 道真假原文盲测题与 20 道 2026 现代命题对照
+---
 
-| 评测维度 | 第一轮原输出 (v1) | 第二轮缩数据重训 (v2) | 第一轮权重 + 推理约束 |
-|---|---|---|---|
-| 盲测截断 | 4 / 12 | 0 / 12 | **0** |
-| 2026 命题截断（20 题） | 5 / 20 | 0 / 20 | **0 / 20** |
-| 旧报章与民国落款命中（20 题） | 6 / 20 | 0 / 20 | **0 / 20** |
-| 常见 AI 套话命中（20 题） | 2 / 20 | 11 / 20 | **0 / 20** |
+## 整体流水线
+
+```mermaid
+flowchart LR
+    A["公有领域原集<br/>(1918–1936 13 部文集)"] --> B["清洗与去注释<br/>305 篇 / 70 万字"]
+    B --> C["按书分层切分<br/>259 训练 / 46 留出"]
+    C --> D["倒推现代写作题目<br/>851 条 ChatML SFT"]
+    D --> E["单卡 Colab L4 微调<br/>Qwen2.5-14B QLoRA"]
+    E --> F["推理侧语境约束<br/>防截断 / 拦旧报章 / 去套话"]
+    F --> G["纯静态盲测网站<br/>Cloudflare Workers"]
+```
+
+---
+
+## 三个核心实测发现（第一期：鲁迅）
+
+我们在单张 Colab L4 上完成了三组对照实验，用实测数据记录了什么有用、什么会翻车：
+
+| 评测维度 | 原版 + 提示词 | 第一轮全量微调 (v1) | 第二轮缩数据重训 (v2) | 第一轮权重 + 推理约束 |
+|---|---:|---:|---:|---:|
+| 训练数据规模 | — | 851 条 (`r=32`) | 335 条 (`r=16`) | 沿用 v1（零重训） |
+| 盲测半途截断 | 0 | 4 / 12 | 0 / 12 | **0** |
+| 2026 命题截断（20 题） | 0 / 20 | 5 / 20 | 0 / 20 | **0 / 20** |
+| 旧报章与民国落款命中（20 题） | 0 / 20 | 6 / 20 | 0 / 20 | **0 / 20** |
+| 常见 AI 官话套话命中（20 题） | 高 | 2 / 20 | 11 / 20 | **0 / 20** |
+
+1. **只靠提示词洗不掉“AI 腔”**：即使在系统提示词里反复要求克制、白描，原版 14B 依然会自动滑回“在当下的时代里……保持一颗宁静的心”这类说明文模板。
+2. **验证集误差更低，不代表文字更像人**：第二轮为了防时代漂移，把数据缩减到 335 条并压低学习率，虽然验证集误差更低，但微调力度压不住基座模型惯性，AI 套话从 `2/20` 反弹到 `11/20`。
+3. **后训练立语感，推理约束守边界**：保留第一轮强文风权重，仅在生成外层加上轻量语境提示与自动重采样检查（49 次采样 / 20 题），零重训即可把截断与旧报章落款降为 `0`。
+
+---
 
 ## 目录结构
 
 ```text
 revive-author/
+├── README.md                              # 中文主页（当前文件）
+├── README.en.md                           # English README
 ├── scripts/
-│   ├── clean_corpus.py                    # 清洗公版正文并按书分层划分 train / eval
-│   ├── chunk_corpus.py                    # 按自然段切分训练片段
-│   ├── build_sft_dataset.py               # 倒推写作命题（支持本机 Ollama / vLLM 或 OpenAI 兼容接口）
-│   └── audit_eval.py                      # 评测输出审计：截断、旧报章漂移词表、AI 套话与残码检查
+│   ├── clean_corpus.py                    # 清洗公版正文、去注释并按书分层划分 train / eval
+│   ├── chunk_corpus.py                    # 按自然段切分黄金长度训练片段
+│   ├── build_sft_dataset.py               # 倒推现代写作题目（OpenAI 兼容接口 / 本机 Ollama）
+│   └── audit_eval.py                      # 自动化评测审计：截断、漂移词表、套话与残码检查
 ├── eval/
 │   └── modern_prompts_2026.json           # 20 道 2026 现代命题评测集
 ├── notebooks/
 │   ├── 01_train_lora_colab.ipynb          # Colab L4 单卡 QLoRA 微调（Unsloth）
 │   └── 02_infer_with_harness_colab.ipynb  # 加载 LoRA 权重 + 推理约束补跑评测
 ├── web/
-│   ├── index.html                         # 单页盲测、现代命题对照与成绩单生成
-│   ├── data.js                            # 线上鲁迅样例评测数据（9 题盲测 + 20 题现代命题）
-│   ├── og-card.png / luxun-avatar.jpg / favicon.*
-└── wrangler.jsonc                         # Cloudflare Workers Static Assets 部署配置
+│   ├── index.html                         # 单文件零构建盲测站 + 1080×1350 高清成绩单生成
+│   ├── data.js                            # 线上鲁迅样例数据（9 题盲测 + 20 题现代命题）
+│   └── og-card.png / luxun-avatar.jpg / favicon.*
+└── wrangler.jsonc                         # Cloudflare Workers Static Assets 一键部署配置
 ```
 
-## 快速开始 / Quick Start
+---
 
-### 1. 本地预览盲测网站
+## 快速开始
 
-克隆仓库后，直接用浏览器打开 `web/index.html`（或运行 `python3 -m http.server -d web 8080`）即可体验内置的鲁迅盲测样例。
+### 方式 A：30 秒本地预览或部署盲测站
 
-使用 [Cloudflare Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/) 部署自己的站点：
+仓库内置了完整的鲁迅样例评测数据（`web/data.js`），零构建步骤即可运行：
 
 ```bash
+git clone https://github.com/YunyueLi/revive-author.git
+cd revive-author
+
+# 本地预览
+python3 -m http.server -d web 8080
+# 打开 http://127.0.0.1:8080
+
+# 验证线上评测数据完整性（截断 / 残码 / 套话审计）
+python3 scripts/audit_eval.py web/data.js
+
+# 一键部署到 Cloudflare Workers（纯静态零推理费用）
 npx wrangler deploy
 ```
 
-### 2. 运行评测审计
+### 方式 B：从头复现鲁迅微调流水线
+
+**环境要求**：Python 3.10+；训练与推理推荐使用单张 24 GB 显存 GPU（如 Google Colab L4）。
 
 ```bash
-python3 scripts/audit_eval.py web/data.js
-```
-
-### 3. 从头复现鲁迅微调流程
-
-```bash
-# 1) 将公有领域鲁迅全集（如 Ac-heron/luxun）放到 data/raw/ac-heron-luxun/全集
+# 1. 准备公有领域鲁迅全集（兼容 Ac-heron/luxun 目录结构）至 data/raw/ac-heron-luxun/全集
 python3 scripts/clean_corpus.py
 python3 scripts/chunk_corpus.py
 
-# 2) 倒推题目构建微调集（推荐先用 --dry-run 预览，再用本机 Ollama / vLLM 试跑 5 条）
+# 2. 倒推写作题目生成 SFT 题库（推荐先离线预览，再用本机 Ollama / vLLM 小规模试跑）
 python3 scripts/build_sft_dataset.py --dry-run --limit 5
 python3 scripts/build_sft_dataset.py \
   --base-url http://127.0.0.1:11434/v1 \
   --model qwen2.5:14b \
   --limit 5
 
-# 3) 将 notebooks/01_train_lora_colab.ipynb 与 02_infer_with_harness_colab.ipynb 上传到 Google Colab 运行
+# 3. 将 notebooks/01_train_lora_colab.ipynb 上传至 Google Colab 执行微调
+# 4. 运行 notebooks/02_infer_with_harness_colab.ipynb 生成评测 JSON 并写入 web/data.js
 ```
 
-## 后续路线图 / Roadmap
+> **成本提示**：批量倒推题目涉及数百次重复文本改写，强烈建议优先使用本机开源模型（Ollama / vLLM）；若使用外部按量计费接口，请先用 `--limit 5` 抽检并确认关闭高思考（Thinking）档位。
 
-- [x] 第一期完整样例：鲁迅公版正文微调、推理约束实验与在线盲测站（https://luxun.ungetsu.net ）
-- [ ] 配置化改造：将清洗规则、漂移词表、作者人设与前端文案抽离为独立配置文件，支持零改代码切换作者
-- [ ] 扩展更多公有领域作家样例：如《红楼梦》前八十回续写对照高鹗版、朱自清、郁达夫、萧红，以及太宰治、卡夫卡等原语公版作品
-- [ ] 个人写作分身模板：支持创作者用本人拥有完整版权的公众号文章、播客文稿或书稿微调专属写作模型
+---
 
-## 版权与开源协议 / License & Attribution
+## 后续路线图
 
-- 本仓库代码与前端网页模板采用 **MIT License** 开源（见 [LICENSE](./LICENSE)）。
-- 本仓库不分发第三方大模型权重或完整全集原文。鲁迅示范样例正文取自 1936 年逝世的鲁迅先生已进入公有领域的作品；网站图标与预览图肖像取自 Wikimedia Commons 公有领域历史照片 [`LuXun1930.jpg`](https://commons.wikimedia.org/wiki/File:LuXun1930.jpg)（1930 年摄于上海）。
-- 若你使用本模板训练其他作家，请确保仅使用在所在司法辖区已进入公有领域的作品，或你本人拥有完整授权的个人文本。
+第一期以**鲁迅**验证了整套端到端闭环，接下来会逐步演进为多作家与个人创作者通用的开源模板：
+
+| 阶段 | 内容 | 状态 |
+|---|---|---|
+| Phase 1 | 鲁迅公版全集清洗、14B QLoRA、推理约束与在线盲测站（`luxun.ungetsu.net`） | 已完成 |
+| Phase 2 | 抽离 `author.yaml` 配置文件（书目规则、人设、漂移词表与网页文案），换作者无需改核心代码 | 开发中 |
+| Phase 3 | 新增更多风格反差大的公有领域作家样例：曹雪芹（前八十回续写对照高鹗版）、朱自清、郁达夫、萧红，以及太宰治、卡夫卡原语作品 | 计划中 |
+| Phase 4 | 个人创作者写作分身模板：支持用本人拥有完整版权的公众号、播客逐字稿或书稿微调专属写作模型 | 计划中 |
+
+欢迎在 [Issues](https://github.com/YunyueLi/revive-author/issues) 提名你最想看的下一位公有领域作家，或提交 PR 贡献新的语料清洗器与前端主题。
+
+---
+
+## 版权与合规说明
+
+- **代码与网页模板**：采用 [MIT License](./LICENSE) 开源。
+- **公有领域语料与肖像**：本仓库不打包分发大体积模型权重或完整原始全集。鲁迅示范样例正文源自 1936 年逝世的鲁迅先生已进入公有领域的作品；网站头像与预览图肖像源自 Wikimedia Commons 公有领域历史照片 [`LuXun1930.jpg`](https://commons.wikimedia.org/wiki/File:LuXun1930.jpg)（1930 年摄于上海）。
+- **使用边界**：使用本模板训练其他风格模型时，请确保仅使用在所在司法辖区已进入公有领域的作品，或你本人拥有完整版权与授权的文本。
