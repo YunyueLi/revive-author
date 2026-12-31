@@ -34,13 +34,12 @@ import urllib.request
 from collections import defaultdict, deque
 from pathlib import Path
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
+from author_config import PROJECT_ROOT, load_author
+
 CHUNK_DIR = PROJECT_ROOT / "data" / "chunks"
 SFT_DIR = PROJECT_ROOT / "data" / "sft"
 
-DEFAULT_SYSTEM_PROMPT = "你是鲁迅。请以鲁迅本人的思想洞察与文学笔法写作，文字克制、冷峻、白描见骨，切忌堆砌网络烂梗或刻意装腔。"
-
-INVERSION_INSTRUCTION = """你是一位精通中国现代文学的数据工程专家。下面给出一段鲁迅本人的原文片段（出处：《{book}》·《{title}》，体裁：{genre}）。
+INVERSION_INSTRUCTION = """你是一位精通文学的数据工程专家。下面给出一段{author_name}本人的原文片段（出处：《{book}》·《{title}》，体裁：{genre}）。
 
 你的任务是为这段原文“倒推”一条自然、具体的中文写作请求（作为微调数据的 user prompt），使得这段原文恰好是该请求最贴切的回答。
 
@@ -48,7 +47,7 @@ INVERSION_INSTRUCTION = """你是一位精通中国现代文学的数据工程�
 {task_spec}
 
 严格要求：
-1. 不要在提问中提及“鲁迅”“模仿鲁迅”或原文篇名。
+1. 不要在提问中提及“{author_name}”“模仿{author_name}”或原文篇名。
 2. 不要照抄原文里的金句或特有比喻，只概括要写的主题、对象、情绪基调或大意。
 3. 提问必须像真实人类会发出的写作指令，长度控制在 30–140 字之间。
 4. 只输出最终给用户的那一段提问文本本身，不要加任何前后缀或引号。
@@ -144,6 +143,7 @@ def interleave_by_book(chunks: list[dict]) -> list[dict]:
 
 def build_split(
     split: str,
+    author_cfg: dict,
     base_url: str,
     api_key: str,
     model: str,
@@ -192,6 +192,7 @@ def build_split(
     def process_one(c: dict) -> dict:
         task_type = task_map[c["chunk_id"]]
         prompt = INVERSION_INSTRUCTION.format(
+            author_name=author_cfg["name"],
             book=c["book"],
             title=c["title"],
             genre=c["genre"],
@@ -206,7 +207,7 @@ def build_split(
             "genre": c["genre"],
             "task_type": task_type,
             "messages": [
-                {"role": "system", "content": DEFAULT_SYSTEM_PROMPT},
+                {"role": "system", "content": author_cfg["system_prompt"]},
                 {"role": "user", "content": user_prompt},
                 {"role": "assistant", "content": c["text"]},
             ],
@@ -241,6 +242,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description="Build prompt-inversion SFT JSONL via an explicit OpenAI-compatible endpoint (local Ollama/vLLM recommended)."
     )
+    parser.add_argument("--author", default="luxun", help="Author config ID under authors/<id>/author.json")
     parser.add_argument("--split", choices=["train", "eval", "all"], default="train")
     parser.add_argument("--limit", type=int, default=None, help="Limit number of chunks per split (recommend --limit 5 first)")
     parser.add_argument("--workers", type=int, default=4, help="Concurrent request workers")
@@ -250,17 +252,18 @@ def main() -> None:
     parser.add_argument("--stratified", action="store_true", help="Interleave chunks across all books before limiting")
     args = parser.parse_args()
 
+    author_cfg = load_author(args.author)
     api_key = os.environ.get("OPENAI_API_KEY", "local")
     if not args.dry_run and (not args.base_url or not args.model):
         raise SystemExit(
             "请显式指定 --base-url 和 --model（推荐先用本机 Ollama / vLLM，或加 --dry-run 离线预览）：\n"
-            "  python3 scripts/build_sft_dataset.py --dry-run --limit 5\n"
-            "  python3 scripts/build_sft_dataset.py --base-url http://127.0.0.1:11434/v1 --model qwen2.5:14b --limit 5"
+            f"  python3 scripts/build_sft_dataset.py --author {args.author} --dry-run --limit 5\n"
+            f"  python3 scripts/build_sft_dataset.py --author {args.author} --base-url http://127.0.0.1:11434/v1 --model qwen2.5:14b --limit 5"
         )
 
     splits = ["train", "eval"] if args.split == "all" else [args.split]
     for s in splits:
-        build_split(s, args.base_url, api_key, args.model, args.limit, args.workers, args.dry_run, args.stratified)
+        build_split(s, author_cfg, args.base_url, api_key, args.model, args.limit, args.workers, args.dry_run, args.stratified)
 
 
 if __name__ == "__main__":

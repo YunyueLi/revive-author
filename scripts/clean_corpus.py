@@ -8,6 +8,7 @@ train / held-out evaluation sets.
 
 from __future__ import annotations
 
+import argparse
 import glob
 import hashlib
 import json
@@ -16,8 +17,8 @@ import re
 from collections import defaultdict
 from pathlib import Path
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
-RAW_ROOT = PROJECT_ROOT / "data" / "raw" / "ac-heron-luxun" / "全集"
+from author_config import PROJECT_ROOT, load_author
+
 OUT_DIR = PROJECT_ROOT / "data" / "cleaned"
 
 BOOK_GENRE = {
@@ -247,19 +248,31 @@ def clean_article(raw_text: str, filename_title: str) -> tuple[str, str | None, 
 
 
 def main() -> None:
-    if not RAW_ROOT.exists():
-        raise SystemExit(f"Raw corpus not found at {RAW_ROOT}")
+    parser = argparse.ArgumentParser(description="Clean public-domain author corpus using authors/<id>/author.json.")
+    parser.add_argument("--author", default="luxun", help="Author config ID under authors/<id>/author.json")
+    parser.add_argument("--input", default=None, help="Override raw corpus root directory")
+    args = parser.parse_args()
+
+    cfg = load_author(args.author)
+    raw_root = Path(args.input) if args.input else (PROJECT_ROOT / cfg["raw_dir"])
+    book_whitelist: dict[str, str] = cfg.get("books") or BOOK_GENRE
+
+    if not raw_root.exists():
+        raise SystemExit(f"Raw corpus not found at {raw_root}")
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     articles: list[dict] = []
     skipped: list[str] = []
     seen_fingerprints: set[str] = set()
 
-    for book_dir in sorted(RAW_ROOT.iterdir()):
+    for book_dir in sorted(raw_root.iterdir()):
         if not book_dir.is_dir():
             continue
         book = book_dir.name
-        genre = BOOK_GENRE.get(book, "其他")
+        if book_whitelist and book not in book_whitelist:
+            skipped.append(f"{book}/ (not in author.json books whitelist)")
+            continue
+        genre = book_whitelist.get(book, "其他")
         for fpath in sorted(book_dir.glob("*")):
             if not fpath.is_file():
                 continue

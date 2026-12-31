@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Audit evaluation JSON or web/data.js for:
+Audit evaluation JSON or web/data.js using the target author's config:
 - Mid-sentence truncation
 - Preset era-drift keyword hits
 - Common AI cliché hits
@@ -8,25 +8,19 @@ Audit evaluation JSON or web/data.js for:
 - Character count summary
 
 Usage:
-  python3 scripts/audit_eval.py web/data.js
+  python3 scripts/audit_eval.py web/data.js --author luxun
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import re
-import sys
 from pathlib import Path
 
+from author_config import load_author
+
 END_PUNCT = tuple("。！？…」』”）")
-DRIFT_WORDS = [
-    "申报", "时事新报", "艺术新闻", "国民新闻", "梁实秋", "国民党", "党军", "北洋",
-    "租界", "一九二", "一九三", "北京记", "署名", "旅隼", "军阀", "大帅", "民国", "洋车",
-]
-CLICHE_WORDS = [
-    "总而言之", "综上所述", "归根结底", "不可否认", "双刃剑", "值得注意的是",
-    "在这个快速发展的时代", "深刻揭示了", "这不仅是", "让我们共同", "值得我们深思",
-]
 ARTIFACT_RE = re.compile(r"\[\[\d+\]\]\([^)]+\)|part\d+\.xhtml|mailto:")
 
 
@@ -37,7 +31,7 @@ def load_eval(path: Path) -> dict:
     return json.loads(raw)
 
 
-def audit_group(name: str, items: list[dict], field: str) -> dict:
+def audit_group(name: str, items: list[dict], field: str, drift_words: list[str], cliche_words: list[str]) -> dict:
     trunc, drift, cliche, artifact = 0, 0, 0, 0
     lengths = []
     for i, it in enumerate(items, 1):
@@ -46,11 +40,11 @@ def audit_group(name: str, items: list[dict], field: str) -> dict:
         if not txt.endswith(END_PUNCT):
             trunc += 1
             print(f"  [trunc] {name} #{i}: ...{txt[-20:]!r}")
-        d_hits = [w for w in DRIFT_WORDS if w in txt]
+        d_hits = [w for w in drift_words if w in txt]
         if d_hits:
             drift += 1
             print(f"  [drift] {name} #{i}: {d_hits}")
-        c_hits = [w for w in CLICHE_WORDS if w in txt]
+        c_hits = [w for w in cliche_words if w in txt]
         if c_hits:
             cliche += 1
             print(f"  [cliche] {name} #{i}: {c_hits}")
@@ -70,12 +64,21 @@ def audit_group(name: str, items: list[dict], field: str) -> dict:
 
 
 def main() -> None:
-    target = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("web/data.js")
+    parser = argparse.ArgumentParser(description="Audit blind-test and modern evaluation outputs.")
+    parser.add_argument("target", nargs="?", default="web/data.js", help="Path to eval JSON or web/data.js")
+    parser.add_argument("--author", default="luxun", help="Author config ID under authors/<id>/author.json")
+    args = parser.parse_args()
+
+    cfg = load_author(args.author)
+    drift_words = cfg.get("drift_words", [])
+    cliche_words = cfg.get("cliche_words", [])
+    target = Path(args.target)
     data = load_eval(target)
-    print(f"Auditing: {target}")
-    b_res = audit_group("blind_ft", data.get("blind_heldout", []), "luxun_finetuned_output")
-    m_base = audit_group("modern_base", data.get("modern_2026", []), "baseline_output")
-    m_ft = audit_group("modern_ft", data.get("modern_2026", []), "luxun_finetuned_output")
+
+    print(f"Auditing: {target} (author={cfg['id']} / {cfg['name']})")
+    b_res = audit_group("blind_ft", data.get("blind_heldout", []), "luxun_finetuned_output", drift_words, cliche_words)
+    m_base = audit_group("modern_base", data.get("modern_2026", []), "baseline_output", drift_words, cliche_words)
+    m_ft = audit_group("modern_ft", data.get("modern_2026", []), "luxun_finetuned_output", drift_words, cliche_words)
     print("\nSummary:")
     print("  blind_ft   :", json.dumps(b_res, ensure_ascii=False))
     print("  modern_base:", json.dumps(m_base, ensure_ascii=False))

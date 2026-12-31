@@ -768,9 +768,9 @@
 <body>
   <header class="top-chrome">
     <button type="button" class="chrome-brand" id="btnHome">
-      <img class="chrome-brand__mark" src="./luxun-avatar.jpg" alt="鲁迅" width="24" height="24" />
-      <span class="chrome-brand__name">真假鲁迅</span>
-      <span class="chrome-brand__sub">文风微调实验</span>
+      <img class="chrome-brand__mark" id="brandAvatar" src="./luxun-avatar.jpg" alt="作者头像" width="24" height="24" />
+      <span class="chrome-brand__name" id="brandName">真假鲁迅</span>
+      <span class="chrome-brand__sub" id="brandSub">文风微调实验</span>
     </button>
 
     <div class="chrome-tabs" role="tablist" aria-label="栏目切换">
@@ -785,7 +785,7 @@
 
   <aside class="track-rail" aria-label="题目目录">
     <div class="track-rail__scroll" id="railList"></div>
-    <div class="track-rail__foot">
+    <div class="track-rail__foot" id="railFoot">
       1918—1936 年公有领域<br />
       13 部文集 70 万字原文
     </div>
@@ -794,7 +794,7 @@
   <main class="canvas">
     <div class="canvas-inner">
     <section class="hero" id="heroBlock">
-      <p class="hero__kicker">Qwen2.5-14B 文风微调</p>
+      <p class="hero__kicker" id="heroKicker">Qwen2.5-14B 文风微调</p>
       <h1 class="hero__title" id="heroTitle">哪一篇是鲁迅写的</h1>
       <p class="hero__desc" id="heroDesc">
         用鲁迅 13 部文集共 70 万字原文微调开源模型。每组给出同一题目下的两段文字，一篇是训练时未见过的鲁迅原文，一篇由微调模型生成。
@@ -881,9 +881,46 @@
         .join("");
     }
 
+    const DEFAULT_SITE = {
+      brand: "真假鲁迅",
+      brand_sub: "文风微调实验",
+      hero_kicker: "Qwen2.5-14B 文风微调",
+      quiz_title: "哪一篇是鲁迅写的",
+      quiz_desc: "用鲁迅 13 部文集共 70 万字原文微调开源模型。每组给出同一题目下的两段文字，一篇是训练时未见过的鲁迅原文，一篇由微调模型生成。",
+      modern_title: "2026 命题对照",
+      modern_desc: "同一道现代命题，左侧是原版模型仅靠提示词生成的文本，右侧是经 70 万字鲁迅正文微调后的输出。",
+      real_label: "鲁迅原文",
+      model_label: "微调模型",
+      rail_foot_top: "1918—1936 年公有领域",
+      rail_foot_bottom: "13 部文集 70 万字原文",
+      share_foot: "13 部公有领域文集 70 万字微调",
+      domain: "luxun.ungetsu.net",
+      avatar: "./luxun-avatar.jpg",
+    };
+
+    function getSite() {
+      return Object.assign({}, DEFAULT_SITE, (DATA && DATA.site) || {});
+    }
+
+    function applySiteBranding() {
+      const s = getSite();
+      document.title = `${s.brand} — ${s.brand_sub}`;
+      const avatar = document.getElementById("brandAvatar");
+      if (avatar) { avatar.src = s.avatar; avatar.alt = s.brand; }
+      const nameEl = document.getElementById("brandName");
+      if (nameEl) nameEl.textContent = s.brand;
+      const subEl = document.getElementById("brandSub");
+      if (subEl) subEl.textContent = s.brand_sub;
+      const kickerEl = document.getElementById("heroKicker");
+      if (kickerEl) kickerEl.textContent = s.hero_kicker;
+      const railFoot = document.getElementById("railFoot");
+      if (railFoot) railFoot.innerHTML = `${escapeHtml(s.rail_foot_top)}<br />${escapeHtml(s.rail_foot_bottom)}`;
+    }
+
     function initData(data) {
       DATA = data;
       modernState = { index: 0 };
+      applySiteBranding();
       resetQuiz();
     }
 
@@ -921,16 +958,15 @@
     }
 
     function updateHero() {
+      const s = getSite();
       const title = document.getElementById("heroTitle");
       const desc = document.getElementById("heroDesc");
       if (activeTab === "quiz") {
-        title.textContent = "哪一篇是鲁迅写的";
-        desc.textContent =
-          "用鲁迅 13 部文集共 70 万字原文微调开源模型。每组给出同一题目下的两段文字，一篇是训练时未见过的鲁迅原文，一篇由微调模型生成。";
+        title.textContent = s.quiz_title;
+        desc.textContent = s.quiz_desc;
       } else {
-        title.textContent = "2026 命题对照";
-        desc.textContent =
-          "同一道现代命题，左侧是原版模型仅靠提示词生成的文本，右侧是经 70 万字鲁迅正文微调后的输出。";
+        title.textContent = s.modern_title;
+        desc.textContent = s.modern_desc;
       }
     }
 
@@ -1009,9 +1045,10 @@
       }
 
       function plateBadge(side) {
+        const s = getSite();
         if (!revealed) return `<span class="plate__hint">选择此篇</span>`;
-        if (side === realSide) return `<span class="plate__badge plate__badge--gold">鲁迅原文</span>`;
-        return `<span class="plate__badge plate__badge--muted">微调模型</span>`;
+        if (side === realSide) return `<span class="plate__badge plate__badge--gold">${escapeHtml(s.real_label)}</span>`;
+        return `<span class="plate__badge plate__badge--muted">${escapeHtml(s.model_label)}</span>`;
       }
 
       function plateFoot(side) {
@@ -1230,6 +1267,7 @@
         finishQuiz();
         return;
       }
+      const site = getSite();
       const score = getScore();
       const total = items.length;
       const pct = Math.round((score / total) * 100);
@@ -1273,10 +1311,10 @@
         ctx.textAlign = "left";
         ctx.fillStyle = "#faf9f5";
         ctx.font = `600 34px ${fontSans}`;
-        ctx.fillText("真假鲁迅", 210, 152);
+        ctx.fillText(site.brand, 210, 152);
         ctx.fillStyle = "rgba(250, 249, 245, 0.52)";
         ctx.font = `400 22px ${fontSans}`;
-        ctx.fillText("Qwen2.5-14B 文风微调实验", 210, 186);
+        ctx.fillText(`${site.hero_kicker}`, 210, 186);
 
         // Gold pill badge
         ctx.save();
@@ -1325,10 +1363,10 @@
         // Footer
         ctx.fillStyle = "rgba(250, 249, 245, 0.44)";
         ctx.font = `400 24px ${fontSans}`;
-        ctx.fillText(`13 部公有领域文集 70 万字微调   ${total} 题真假盲测`, W / 2, 1135);
+        ctx.fillText(`${site.share_foot}   ${total} 题真假盲测`, W / 2, 1135);
         ctx.fillStyle = "#e8cea2";
         ctx.font = `500 30px ${fontSans}`;
-        ctx.fillText("luxun.ungetsu.net", W / 2, 1192);
+        ctx.fillText(site.domain, W / 2, 1192);
 
         const dataUrl = canvas.toDataURL("image/png");
         const wrap = document.getElementById("sharePreviewWrap");
@@ -1339,7 +1377,7 @@
         }
         const a = document.createElement("a");
         a.href = dataUrl;
-        a.download = `真假鲁迅-盲测成绩-${score}of${total}.png`;
+        a.download = `${site.brand}-盲测成绩-${score}of${total}.png`;
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -1348,7 +1386,7 @@
       const img = new Image();
       img.onload = () => finish(img);
       img.onerror = () => finish(null);
-      img.src = "./luxun-avatar.jpg";
+      img.src = site.avatar;
     };
 
     window.switchTab = function (tab) {

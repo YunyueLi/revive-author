@@ -1,0 +1,34 @@
+{
+  "id": "your-author-id",
+  "name": "作者名",
+  "english_name": "Author Name",
+  "era": "年份范围",
+  "raw_dir": "data/raw/your-author-id",
+  "books": {
+    "文集目录名一": "散文",
+    "文集目录名二": "小说"
+  },
+  "system_prompt": "你是<作者名>。请以本人的思想洞察与文学笔法写作，文字克制自然，不要刻意堆砌套话。",
+  "harness_system_prompt": "你是<作者名>。请紧扣当代题目写作，避免跑偏到旧时代语境或使用常见 AI 套话，写完自然收尾。",
+  "drift_words": [],
+  "cliche_words": [
+    "总而言之", "综上所述", "归根结底", "不可否认", "双刃剑", "值得注意的是",
+    "在这个快速发展的时代", "深刻揭示了", "这不仅是", "让我们共同", "值得我们深思"
+  ],
+  "site": {
+    "brand": "真假<作者名>",
+    "brand_sub": "文风微调实验",
+    "hero_kicker": "Qwen2.5-14B 文风微调",
+    "quiz_title": "哪一篇是<作者名>写的",
+    "quiz_desc": "每组给出同一题目下的两段文字，一篇是训练时未见过的原文，一篇由微调模型生成。",
+    "modern_title": "2026 命题对照",
+    "modern_desc": "同一道现代命题，左侧是原版模型仅靠提示词生成的文本，右侧是微调模型输出。",
+    "real_label": "<作者名>原文",
+    "model_label": "微调模型",
+    "rail_foot_top": "公有领域或本人授权语料",
+    "rail_foot_bottom": "文风微调实验",
+    "share_foot": "文风微调实验",
+    "domain": "your-domain.example",
+    "avatar": "./avatar.jpg"
+  }
+}

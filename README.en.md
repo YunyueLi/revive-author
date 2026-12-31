@@ -12,17 +12,17 @@
 <p>
   <a href="https://luxun.ungetsu.net"><strong>Live Demo: Lu Xun Blind Test</strong></a>
   &nbsp;/&nbsp;
+  <a href="https://huggingface.co/UNGETSU/revive-author-luxun-qwen2.5-14b-lora"><strong>Hugging Face Weights</strong></a>
+  &nbsp;/&nbsp;
   <a href="./README.md"><strong>中文 README</strong></a>
   &nbsp;/&nbsp;
   <a href="#quick-start">Quick Start</a>
-  &nbsp;/&nbsp;
-  <a href="#roadmap">Roadmap</a>
 </p>
 
 <p>
   <a href="https://luxun.ungetsu.net"><img src="https://img.shields.io/badge/Live_Demo-luxun.ungetsu.net-141413?style=flat-square" alt="Live Demo" /></a>
+  <a href="https://huggingface.co/UNGETSU/revive-author-luxun-qwen2.5-14b-lora"><img src="https://img.shields.io/badge/LoRA_Weights-Hugging_Face-8f7443?style=flat-square" alt="Hugging Face LoRA Weights" /></a>
   <img src="https://img.shields.io/badge/Base_Model-Qwen2.5--14B-4a4845?style=flat-square" alt="Qwen2.5-14B" />
-  <img src="https://img.shields.io/badge/Hardware-Single_Colab_L4-7c6a46?style=flat-square" alt="Single Colab L4" />
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-252422?style=flat-square" alt="MIT License" /></a>
 </p>
 
@@ -110,12 +110,22 @@ python3 scripts/build_sft_dataset.py \
 
 ---
 
+### Open LoRA Weights
+
+Download the Round-1 `Qwen2.5-14B-Instruct` Lu Xun LoRA adapter (Apache 2.0) directly from Hugging Face Hub:
+
+- [UNGETSU/revive-author-luxun-qwen2.5-14b-lora](https://huggingface.co/UNGETSU/revive-author-luxun-qwen2.5-14b-lora)
+
+### Adding a New Author (Config-Driven)
+
+Copy `authors/_template/` to `authors/<author-id>/`, fill in `author.json` (book whitelist, persona prompt, drift keywords, and web branding), and run all scripts with `--author <author-id>`. The static blind-test web app reads `DATA.site` automatically without HTML edits.
+
 ## Roadmap
 
 | Phase | Milestone | Status |
 |---|---|---|
-| Phase 1 | Lu Xun public-domain fine-tuning, generation harness & live blind-test app (`luxun.ungetsu.net`) | Done |
-| Phase 2 | Config-driven `author.yaml` pipeline (corpus rules, drift words, site branding) for zero-code author switching | In Progress |
+| Phase 1 | Lu Xun public-domain fine-tuning, generation harness, live blind-test app & Hugging Face LoRA weights | Done |
+| Phase 2 | Pluggable `authors/<id>/author.json` config architecture & config-driven static web app | Done |
 | Phase 3 | Additional public-domain authors: Cao Xueqin (*Dream of the Red Chamber* continuation), Zhu Ziqing, Yu Dafu, Xiao Hong, Osamu Dazai & Franz Kafka (original-language texts) | Planned |
 | Phase 4 | Personal creator voice template for blogs, newsletters, podcasts & books you own the rights to | Planned |
 

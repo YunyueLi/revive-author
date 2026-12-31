@@ -12,17 +12,17 @@
 <p>
   <a href="https://luxun.ungetsu.net"><strong>在线体验：真假鲁迅盲测站</strong></a>
   &nbsp;/&nbsp;
+  <a href="https://huggingface.co/UNGETSU/revive-author-luxun-qwen2.5-14b-lora"><strong>Hugging Face 权重</strong></a>
+  &nbsp;/&nbsp;
   <a href="./README.en.md"><strong>English README</strong></a>
   &nbsp;/&nbsp;
   <a href="#快速开始">快速开始</a>
-  &nbsp;/&nbsp;
-  <a href="#后续路线图">路线图</a>
 </p>
 
 <p>
   <a href="https://luxun.ungetsu.net"><img src="https://img.shields.io/badge/Live_Demo-luxun.ungetsu.net-141413?style=flat-square" alt="Live Demo" /></a>
+  <a href="https://huggingface.co/UNGETSU/revive-author-luxun-qwen2.5-14b-lora"><img src="https://img.shields.io/badge/LoRA_Weights-Hugging_Face-8f7443?style=flat-square" alt="Hugging Face LoRA Weights" /></a>
   <img src="https://img.shields.io/badge/Base_Model-Qwen2.5--14B-4a4845?style=flat-square" alt="Qwen2.5-14B" />
-  <img src="https://img.shields.io/badge/Hardware-Single_Colab_L4-7c6a46?style=flat-square" alt="Single Colab L4" />
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-252422?style=flat-square" alt="MIT License" /></a>
 </p>
 
@@ -74,28 +74,49 @@ flowchart LR
 
 ---
 
-## 目录结构
+## 目录结构（多作家可插拔配置架构）
 
 ```text
 revive-author/
 ├── README.md                              # 中文主页（当前文件）
 ├── README.en.md                           # English README
+├── authors/
+│   ├── luxun/author.json                  # 第一期完整样例：鲁迅书目、人设、漂移词表与网站品牌配置
+│   └── _template/author.json              # 新增作家 / 个人语料的空白配置模板
 ├── scripts/
-│   ├── clean_corpus.py                    # 清洗公版正文、去注释并按书分层划分 train / eval
+│   ├── author_config.py                   # 通用作者配置加载器（零外部依赖）
+│   ├── clean_corpus.py                    # --author <id> 清洗公版正文并按书分层划分 train / eval
 │   ├── chunk_corpus.py                    # 按自然段切分黄金长度训练片段
-│   ├── build_sft_dataset.py               # 倒推现代写作题目（OpenAI 兼容接口 / 本机 Ollama）
-│   └── audit_eval.py                      # 自动化评测审计：截断、漂移词表、套话与残码检查
+│   ├── build_sft_dataset.py               # --author <id> 倒推现代写作题目（OpenAI 兼容接口 / 本机 Ollama）
+│   └── audit_eval.py                      # --author <id> 自动化评测审计：截断、漂移词表、套话与残码检查
 ├── eval/
 │   └── modern_prompts_2026.json           # 20 道 2026 现代命题评测集
 ├── notebooks/
 │   ├── 01_train_lora_colab.ipynb          # Colab L4 单卡 QLoRA 微调（Unsloth）
 │   └── 02_infer_with_harness_colab.ipynb  # 加载 LoRA 权重 + 推理约束补跑评测
 ├── web/
-│   ├── index.html                         # 单文件零构建盲测站 + 1080×1350 高清成绩单生成
-│   ├── data.js                            # 线上鲁迅样例数据（9 题盲测 + 20 题现代命题）
+│   ├── index.html                         # 配置驱动的单文件盲测站 + 1080×1350 高清成绩单生成
+│   ├── data.js                            # 线上鲁迅样例数据（含 site 配置、9 题盲测 + 20 题现代命题）
 │   └── og-card.png / luxun-avatar.jpg / favicon.*
 └── wrangler.jsonc                         # Cloudflare Workers Static Assets 一键部署配置
 ```
+
+### 开源权重下载
+
+第一轮 `Qwen2.5-14B-Instruct` 鲁迅 LoRA 权重（Apache 2.0 协议）已托管于 Hugging Face Hub：
+
+- 模型库地址：[UNGETSU/revive-author-luxun-qwen2.5-14b-lora](https://huggingface.co/UNGETSU/revive-author-luxun-qwen2.5-14b-lora)
+
+### 如何扩展一位新作家（或个人文章）
+
+1. 复制 `authors/_template/` 为 `authors/<your-author-id>/`，填写 `author.json`（作者名、书目白名单、系统提示词、时代漂移词表与网站标题文案）。
+2. 将公有领域全集或本人授权文本放入 `data/raw/<your-author-id>/`，依次运行：
+   ```bash
+   python3 scripts/clean_corpus.py --author <your-author-id>
+   python3 scripts/chunk_corpus.py
+   python3 scripts/build_sft_dataset.py --author <your-author-id> --base-url http://127.0.0.1:11434/v1 --model qwen2.5:14b --limit 5
+   ```
+3. 将评测结果连同 `author.json` 里的 `site` 字段写入 `web/data.js`，前端标题、徽标、脚注和分享成绩单会自动切换，无需修改 `web/index.html`。
 
 ---
 
@@ -150,8 +171,8 @@ python3 scripts/build_sft_dataset.py \
 
 | 阶段 | 内容 | 状态 |
 |---|---|---|
-| Phase 1 | 鲁迅公版全集清洗、14B QLoRA、推理约束与在线盲测站（`luxun.ungetsu.net`） | 已完成 |
-| Phase 2 | 抽离 `author.yaml` 配置文件（书目规则、人设、漂移词表与网页文案），换作者无需改核心代码 | 开发中 |
+| Phase 1 | 鲁迅公版全集清洗、14B QLoRA、推理约束、在线盲测站与 Hugging Face 开源权重 | 已完成 |
+| Phase 2 | 多作家可插拔配置架构（`authors/<id>/author.json` + 配置驱动盲测网页） | 已完成 |
 | Phase 3 | 新增更多风格反差大的公有领域作家样例：曹雪芹（前八十回续写对照高鹗版）、朱自清、郁达夫、萧红，以及太宰治、卡夫卡原语作品 | 计划中 |
 | Phase 4 | 个人创作者写作分身模板：支持用本人拥有完整版权的公众号、播客逐字稿或书稿微调专属写作模型 | 计划中 |
 
