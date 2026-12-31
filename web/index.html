@@ -263,6 +263,24 @@
       line-height: 1.7;
     }
 
+    .track-rail__links {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .track-rail__links a {
+      text-decoration: none;
+      color: var(--muted);
+      transition: color 0.18s ease;
+    }
+
+    .track-rail__links a:hover {
+      color: var(--ink);
+    }
+
     /* ====================================================================== */
     /* ARCHITECTURAL 1040PX MAIN COLUMN (Cleared of Left Track Rail)          */
     /* ====================================================================== */
@@ -656,6 +674,28 @@
       color: var(--obsidian-muted);
     }
 
+    .score-plate__links {
+      margin-top: 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--obsidian-muted);
+    }
+
+    .score-plate__links a {
+      text-decoration: none;
+      color: var(--gold);
+      opacity: 0.86;
+      transition: opacity 0.18s ease;
+    }
+
+    .score-plate__links a:hover {
+      opacity: 1;
+    }
+
     .pill-btn--ivory {
       background: #faf9f5;
       color: #141413;
@@ -742,6 +782,23 @@
       color: var(--faint);
     }
 
+    .footer-links {
+      display: inline-flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a {
+      text-decoration: none;
+      color: var(--muted);
+      transition: color 0.18s ease;
+    }
+
+    .footer-links a:hover {
+      color: var(--ink);
+    }
+
     .footer-import {
       cursor: pointer;
       color: var(--muted);
@@ -785,9 +842,15 @@
 
   <aside class="track-rail" aria-label="题目目录">
     <div class="track-rail__scroll" id="railList"></div>
-    <div class="track-rail__foot" id="railFoot">
-      1918—1936 年公有领域<br />
-      13 部文集 70 万字原文
+    <div class="track-rail__foot">
+      <div id="railFoot">
+        1918—1936 年公有领域<br />
+        13 部文集 70 万字原文
+      </div>
+      <div class="track-rail__links" id="railLinks">
+        <a href="https://github.com/YunyueLi/revive-author" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://huggingface.co/UNGETSU/revive-author-luxun-qwen2.5-14b-lora" target="_blank" rel="noopener">Hugging Face</a>
+      </div>
     </div>
   </aside>
 
@@ -830,10 +893,14 @@
 
     <footer class="site-footer">
       <span>语料仅限 1936 年以前公有领域正文</span>
-      <label class="footer-import">
-        导入评测文件
-        <input type="file" id="jsonFileInput" accept=".json" hidden />
-      </label>
+      <div class="footer-links">
+        <a id="footerGithub" href="https://github.com/YunyueLi/revive-author" target="_blank" rel="noopener">GitHub 开源仓库</a>
+        <a id="footerHf" href="https://huggingface.co/UNGETSU/revive-author-luxun-qwen2.5-14b-lora" target="_blank" rel="noopener">Hugging Face 权重</a>
+        <label class="footer-import">
+          导入评测文件
+          <input type="file" id="jsonFileInput" accept=".json" hidden />
+        </label>
+      </div>
     </footer>
     </div>
   </main>
@@ -896,6 +963,8 @@
       share_foot: "13 部公有领域文集 70 万字微调",
       domain: "luxun.ungetsu.net",
       avatar: "./luxun-avatar.jpg",
+      github_url: "https://github.com/YunyueLi/revive-author",
+      hf_url: "https://huggingface.co/UNGETSU/revive-author-luxun-qwen2.5-14b-lora",
     };
 
     function getSite() {
@@ -915,6 +984,17 @@
       if (kickerEl) kickerEl.textContent = s.hero_kicker;
       const railFoot = document.getElementById("railFoot");
       if (railFoot) railFoot.innerHTML = `${escapeHtml(s.rail_foot_top)}<br />${escapeHtml(s.rail_foot_bottom)}`;
+      const railLinks = document.getElementById("railLinks");
+      if (railLinks) {
+        const parts = [];
+        if (s.github_url) parts.push(`<a href="${escapeHtml(s.github_url)}" target="_blank" rel="noopener">GitHub</a>`);
+        if (s.hf_url) parts.push(`<a href="${escapeHtml(s.hf_url)}" target="_blank" rel="noopener">Hugging Face</a>`);
+        railLinks.innerHTML = parts.join("");
+      }
+      const fg = document.getElementById("footerGithub");
+      if (fg) { fg.href = s.github_url || "#"; fg.hidden = !s.github_url; }
+      const fh = document.getElementById("footerHf");
+      if (fh) { fh.href = s.hf_url || "#"; fh.hidden = !s.hf_url; }
     }
 
     function initData(data) {
@@ -1005,6 +1085,10 @@
               <button type="button" class="pill-btn pill-btn--ivory" onclick="saveShareCard()">保存成绩单</button>
               <button type="button" class="pill-btn pill-btn--obsidian-ghost" onclick="resetQuiz()">重新测试</button>
               <button type="button" class="pill-btn pill-btn--obsidian-ghost" onclick="switchTab('modern')">查看 2026 命题</button>
+            </div>
+            <div class="score-plate__links">
+              ${getSite().github_url ? `<a href="${escapeHtml(getSite().github_url)}" target="_blank" rel="noopener">GitHub 开源仓库</a>` : ""}
+              ${getSite().hf_url ? `<a href="${escapeHtml(getSite().hf_url)}" target="_blank" rel="noopener">Hugging Face 模型权重</a>` : ""}
             </div>
             <div id="sharePreviewWrap" hidden>
               <div class="share-preview"><img id="sharePreviewImg" alt="盲测成绩单" /></div>

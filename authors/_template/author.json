@@ -29,6 +29,8 @@
     "rail_foot_bottom": "文风微调实验",
     "share_foot": "文风微调实验",
     "domain": "your-domain.example",
-    "avatar": "./avatar.jpg"
+    "avatar": "./avatar.jpg",
+    "github_url": "https://github.com/your-name/revive-author",
+    "hf_url": ""
   }
 }

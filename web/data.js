@@ -224,6 +224,8 @@ window.__LUXUN_EVAL_DATA__ = {
     "rail_foot_bottom": "13 部文集 70 万字原文",
     "share_foot": "13 部公有领域文集 70 万字微调",
     "domain": "luxun.ungetsu.net",
-    "avatar": "./luxun-avatar.jpg"
+    "avatar": "./luxun-avatar.jpg",
+    "github_url": "https://github.com/YunyueLi/revive-author",
+    "hf_url": "https://huggingface.co/UNGETSU/revive-author-luxun-qwen2.5-14b-lora"
   }
 };
