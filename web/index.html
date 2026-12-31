@@ -156,7 +156,50 @@
     .chrome-right {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+    }
+
+    .chrome-icons {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .chrome-icon-link {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      text-decoration: none;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .chrome-icon-link:hover {
+      background: rgba(20, 20, 19, 0.065);
+      color: var(--ink);
+    }
+
+    .chrome-icon-link svg {
+      width: 17px;
+      height: 17px;
+      display: block;
+    }
+
+    .inline-icon {
+      width: 15px;
+      height: 15px;
+      display: inline-block;
+      vertical-align: -2.5px;
+      flex-shrink: 0;
+    }
+
+    .icon-text-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .chrome-stat {
@@ -837,6 +880,14 @@
 
     <div class="chrome-right">
       <span class="chrome-stat" id="chromeStat">Qwen2.5-14B LoRA</span>
+      <div class="chrome-icons">
+        <a class="chrome-icon-link" id="topGithub" href="https://github.com/YunyueLi/revive-author" target="_blank" rel="noopener" aria-label="GitHub 仓库" title="GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/></svg>
+        </a>
+        <a class="chrome-icon-link" id="topHf" href="https://huggingface.co/UNGETSU/revive-author-luxun-qwen2.5-14b-lora" target="_blank" rel="noopener" aria-label="Hugging Face 权重" title="Hugging Face">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="11.5" r="8.2"/><path d="M9 10.2c.4-.8 1.4-.8 1.8 0"/><path d="M13.2 10.2c.4-.8 1.4-.8 1.8 0"/><path d="M9.2 13.8c.8 1.2 1.8 1.8 2.8 1.8s2-.6 2.8-1.8"/><path d="M4.8 15.8c-.9.7-1.1 2-.4 2.8.8.8 2.2.7 3.1-.2l1.1-1.1"/><path d="M19.2 15.8c.9.7 1.1 2 .4 2.8-.8.8-2.2.7-3.1-.2l-1.1-1.1"/></svg>
+        </a>
+      </div>
     </div>
   </header>
 
@@ -848,8 +899,12 @@
         13 部文集 70 万字原文
       </div>
       <div class="track-rail__links" id="railLinks">
-        <a href="https://github.com/YunyueLi/revive-author" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://huggingface.co/UNGETSU/revive-author-luxun-qwen2.5-14b-lora" target="_blank" rel="noopener">Hugging Face</a>
+        <a class="icon-text-link" href="https://github.com/YunyueLi/revive-author" target="_blank" rel="noopener" aria-label="GitHub">
+          <svg class="inline-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/></svg>
+        </a>
+        <a class="icon-text-link" href="https://huggingface.co/UNGETSU/revive-author-luxun-qwen2.5-14b-lora" target="_blank" rel="noopener" aria-label="Hugging Face">
+          <svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="11.5" r="8.2"/><path d="M9 10.2c.4-.8 1.4-.8 1.8 0"/><path d="M13.2 10.2c.4-.8 1.4-.8 1.8 0"/><path d="M9.2 13.8c.8 1.2 1.8 1.8 2.8 1.8s2-.6 2.8-1.8"/><path d="M4.8 15.8c-.9.7-1.1 2-.4 2.8.8.8 2.2.7 3.1-.2l1.1-1.1"/><path d="M19.2 15.8c.9.7 1.1 2 .4 2.8-.8.8-2.2.7-3.1-.2l-1.1-1.1"/></svg>
+        </a>
       </div>
     </div>
   </aside>
@@ -894,8 +949,12 @@
     <footer class="site-footer">
       <span>语料仅限 1936 年以前公有领域正文</span>
       <div class="footer-links">
-        <a id="footerGithub" href="https://github.com/YunyueLi/revive-author" target="_blank" rel="noopener">GitHub 开源仓库</a>
-        <a id="footerHf" href="https://huggingface.co/UNGETSU/revive-author-luxun-qwen2.5-14b-lora" target="_blank" rel="noopener">Hugging Face 权重</a>
+        <a class="icon-text-link" id="footerGithub" href="https://github.com/YunyueLi/revive-author" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
+          <svg class="inline-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/></svg>
+        </a>
+        <a class="icon-text-link" id="footerHf" href="https://huggingface.co/UNGETSU/revive-author-luxun-qwen2.5-14b-lora" target="_blank" rel="noopener" aria-label="Hugging Face" title="Hugging Face">
+          <svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="11.5" r="8.2"/><path d="M9 10.2c.4-.8 1.4-.8 1.8 0"/><path d="M13.2 10.2c.4-.8 1.4-.8 1.8 0"/><path d="M9.2 13.8c.8 1.2 1.8 1.8 2.8 1.8s2-.6 2.8-1.8"/><path d="M4.8 15.8c-.9.7-1.1 2-.4 2.8.8.8 2.2.7 3.1-.2l1.1-1.1"/><path d="M19.2 15.8c.9.7 1.1 2 .4 2.8-.8.8-2.2.7-3.1-.2l-1.1-1.1"/></svg>
+        </a>
         <label class="footer-import">
           导入评测文件
           <input type="file" id="jsonFileInput" accept=".json" hidden />
@@ -984,11 +1043,17 @@
       if (kickerEl) kickerEl.textContent = s.hero_kicker;
       const railFoot = document.getElementById("railFoot");
       if (railFoot) railFoot.innerHTML = `${escapeHtml(s.rail_foot_top)}<br />${escapeHtml(s.rail_foot_bottom)}`;
+      const GH_SVG = '<svg class="inline-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/></svg>';
+      const HF_SVG = '<svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="11.5" r="8.2"/><path d="M9 10.2c.4-.8 1.4-.8 1.8 0"/><path d="M13.2 10.2c.4-.8 1.4-.8 1.8 0"/><path d="M9.2 13.8c.8 1.2 1.8 1.8 2.8 1.8s2-.6 2.8-1.8"/><path d="M4.8 15.8c-.9.7-1.1 2-.4 2.8.8.8 2.2.7 3.1-.2l1.1-1.1"/><path d="M19.2 15.8c.9.7 1.1 2 .4 2.8-.8.8-2.2.7-3.1-.2l-1.1-1.1"/></svg>';
+      const tg = document.getElementById("topGithub");
+      if (tg) { tg.href = s.github_url || "#"; tg.hidden = !s.github_url; }
+      const th = document.getElementById("topHf");
+      if (th) { th.href = s.hf_url || "#"; th.hidden = !s.hf_url; }
       const railLinks = document.getElementById("railLinks");
       if (railLinks) {
         const parts = [];
-        if (s.github_url) parts.push(`<a href="${escapeHtml(s.github_url)}" target="_blank" rel="noopener">GitHub</a>`);
-        if (s.hf_url) parts.push(`<a href="${escapeHtml(s.hf_url)}" target="_blank" rel="noopener">Hugging Face</a>`);
+        if (s.github_url) parts.push(`<a class="icon-text-link" href="${escapeHtml(s.github_url)}" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">${GH_SVG}</a>`);
+        if (s.hf_url) parts.push(`<a class="icon-text-link" href="${escapeHtml(s.hf_url)}" target="_blank" rel="noopener" aria-label="Hugging Face" title="Hugging Face">${HF_SVG}</a>`);
         railLinks.innerHTML = parts.join("");
       }
       const fg = document.getElementById("footerGithub");
@@ -1087,8 +1152,8 @@
               <button type="button" class="pill-btn pill-btn--obsidian-ghost" onclick="switchTab('modern')">查看 2026 命题</button>
             </div>
             <div class="score-plate__links">
-              ${getSite().github_url ? `<a href="${escapeHtml(getSite().github_url)}" target="_blank" rel="noopener">GitHub 开源仓库</a>` : ""}
-              ${getSite().hf_url ? `<a href="${escapeHtml(getSite().hf_url)}" target="_blank" rel="noopener">Hugging Face 模型权重</a>` : ""}
+              ${getSite().github_url ? `<a class="icon-text-link" href="${escapeHtml(getSite().github_url)}" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg class="inline-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/></svg><span>GitHub</span></a>` : ""}
+              ${getSite().hf_url ? `<a class="icon-text-link" href="${escapeHtml(getSite().hf_url)}" target="_blank" rel="noopener" aria-label="Hugging Face" title="Hugging Face"><svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="11.5" r="8.2"/><path d="M9 10.2c.4-.8 1.4-.8 1.8 0"/><path d="M13.2 10.2c.4-.8 1.4-.8 1.8 0"/><path d="M9.2 13.8c.8 1.2 1.8 1.8 2.8 1.8s2-.6 2.8-1.8"/><path d="M4.8 15.8c-.9.7-1.1 2-.4 2.8.8.8 2.2.7 3.1-.2l1.1-1.1"/><path d="M19.2 15.8c.9.7 1.1 2 .4 2.8-.8.8-2.2.7-3.1-.2l-1.1-1.1"/></svg><span>Hugging Face</span></a>` : ""}
             </div>
             <div id="sharePreviewWrap" hidden>
               <div class="share-preview"><img id="sharePreviewImg" alt="盲测成绩单" /></div>
