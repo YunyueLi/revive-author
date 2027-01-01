@@ -51,16 +51,19 @@
       scroll-behavior: smooth;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
+      max-width: 100%;
+      overflow-x: clip;
     }
 
     body {
       margin: 0;
       min-height: 100svh;
+      max-width: 100%;
       background: var(--paper);
       color: var(--ink);
       font-family: var(--font-sans);
       line-height: 1.65;
-      overflow-x: hidden;
+      overflow-x: clip;
     }
 
     button, a { font: inherit; color: inherit; }
@@ -142,6 +145,7 @@
       border-radius: 999px;
       font-size: 13px;
       font-weight: 500;
+      white-space: nowrap;
       cursor: pointer;
       transition: background-color 0.2s ease, color 0.2s ease;
     }
@@ -335,6 +339,8 @@
 
     .canvas-inner {
       max-width: 1040px;
+      width: 100%;
+      min-width: 0;
       margin: 0 auto;
     }
 
@@ -513,11 +519,13 @@
     }
 
     .plate {
+      min-width: 0;
       border-radius: 26px;
       padding: 36px 34px 32px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      overflow-wrap: break-word;
       transition: transform 0.32s var(--ease), box-shadow 0.32s var(--ease), background 0.45s var(--ease), color 0.35s ease, opacity 0.35s ease;
     }
 
@@ -856,12 +864,37 @@
     }
 
     @media (max-width: 880px) {
-      .canvas { padding: calc(var(--chrome-h) + 32px) 18px 72px; }
-      .plates { grid-template-columns: 1fr; }
-      .plate { padding: 26px 22px 24px; border-radius: 22px; }
-      .prompt-band { padding: 22px 20px; border-radius: 22px; }
-      .editorial-notes { grid-template-columns: 1fr; gap: 28px; margin-top: 64px; }
+      .canvas { padding: calc(var(--chrome-h) + 28px) 16px 68px; }
+      .plates { grid-template-columns: 1fr; gap: 16px; }
+      .plate { padding: 24px 20px 22px; border-radius: 22px; }
+      .prompt-band { padding: 20px 18px; border-radius: 22px; }
+      .editorial-notes { grid-template-columns: 1fr; gap: 24px; margin-top: 56px; }
       .chrome-brand__sub, .chrome-stat { display: none; }
+    }
+
+    @media (max-width: 560px) {
+      :root { --chrome-h: 54px; }
+      .top-chrome { padding: 0 12px; gap: 8px; }
+      .chrome-brand__name { display: none; }
+      .chrome-brand__mark { width: 26px; height: 26px; border-radius: 7px; }
+      .chrome-tabs { padding: 2px; gap: 2px; }
+      .chrome-tab { height: 30px; padding: 0 12px; font-size: 12.5px; }
+      .chrome-icons { gap: 2px; }
+      .chrome-icon-link { width: 30px; height: 30px; }
+      .chrome-icon-link svg { width: 16px; height: 16px; }
+      .hero { margin-bottom: 28px; }
+      .hero__title { font-size: 28px; }
+      .hero__desc { font-size: 14px; line-height: 1.7; margin-top: 12px; }
+      .prompt-band__text { font-size: 14.5px; line-height: 1.74; }
+      .plate { padding: 20px 18px 20px; border-radius: 20px; }
+      .plate__body { font-size: 15px; line-height: 1.85; }
+      .stage-nav { flex-direction: column; align-items: stretch; gap: 12px; }
+      .stage-nav__status { text-align: center; }
+      .stage-nav__btns { justify-content: center; flex-wrap: wrap; }
+      .score-plate { padding: 28px 20px; border-radius: 22px; }
+      .score-plate__links { gap: 14px; }
+      .note-row { padding: 20px 18px; border-radius: 18px; }
+      .site-footer { margin-top: 48px; flex-direction: column; align-items: flex-start; gap: 10px; }
     }
   </style>
 </head>
