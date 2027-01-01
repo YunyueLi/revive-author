@@ -225,6 +225,8 @@ window.__LUXUN_EVAL_DATA__ = {
     "share_foot": "13 部公有领域文集 70 万字微调",
     "domain": "luxun.ungetsu.net",
     "avatar": "./luxun-avatar.jpg",
+    "wechat_qr": "./wechat-qr.png",
+    "wechat_name": "倦默轩",
     "wechat_url": "https://mp.weixin.qq.com/s/F_HvXwEuNDZoH1QKp1vSBg",
     "github_url": "https://github.com/YunyueLi/revive-author",
     "hf_url": "https://huggingface.co/UNGETSU/revive-author-luxun-qwen2.5-14b-lora"

@@ -172,12 +172,16 @@
     .chrome-icon-link {
       width: 32px;
       height: 32px;
+      border: 0;
+      padding: 0;
+      background: transparent;
       border-radius: 999px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       color: var(--muted);
       text-decoration: none;
+      cursor: pointer;
       transition: background-color 0.18s ease, color 0.18s ease;
     }
 
@@ -318,13 +322,19 @@
       flex-wrap: wrap;
     }
 
-    .track-rail__links a {
+    .track-rail__links a,
+    .track-rail__links button {
+      border: 0;
+      padding: 0;
+      background: transparent;
       text-decoration: none;
       color: var(--muted);
+      cursor: pointer;
       transition: color 0.18s ease;
     }
 
-    .track-rail__links a:hover {
+    .track-rail__links a:hover,
+    .track-rail__links button:hover {
       color: var(--ink);
     }
 
@@ -736,14 +746,20 @@
       color: var(--obsidian-muted);
     }
 
-    .score-plate__links a {
+    .score-plate__links a,
+    .score-plate__links button {
+      border: 0;
+      padding: 0;
+      background: transparent;
       text-decoration: none;
       color: var(--gold);
       opacity: 0.86;
+      cursor: pointer;
       transition: opacity 0.18s ease;
     }
 
-    .score-plate__links a:hover {
+    .score-plate__links a:hover,
+    .score-plate__links button:hover {
       opacity: 1;
     }
 
@@ -840,14 +856,88 @@
       flex-wrap: wrap;
     }
 
-    .footer-links a {
+    .footer-links a,
+    .footer-links button {
+      border: 0;
+      padding: 0;
+      background: transparent;
       text-decoration: none;
       color: var(--muted);
+      cursor: pointer;
       transition: color 0.18s ease;
     }
 
-    .footer-links a:hover {
+    .footer-links a:hover,
+    .footer-links button:hover {
       color: var(--ink);
+    }
+
+    /* WeChat QR Lightbox Dialog */
+    .qr-dialog {
+      position: fixed;
+      inset: 0;
+      margin: auto;
+      border: 0;
+      border-radius: 26px;
+      padding: 34px 28px 28px;
+      width: min(340px, calc(100vw - 32px));
+      max-width: 340px;
+      background: var(--paper);
+      color: var(--ink);
+      text-align: center;
+      box-shadow: 0 32px 80px rgba(20, 20, 19, 0.24);
+      overflow: visible;
+    }
+
+    .qr-dialog::backdrop {
+      background: rgba(20, 20, 19, 0.48);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    .qr-dialog__close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 32px;
+      height: 32px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .qr-dialog__close:hover {
+      background: rgba(20, 20, 19, 0.065);
+      color: var(--ink);
+    }
+
+    .qr-dialog__img {
+      display: block;
+      width: min(236px, 66vw);
+      height: auto;
+      margin: 4px auto 0;
+      border-radius: 16px;
+      background: #ffffff;
+      box-shadow: 0 8px 24px rgba(20, 20, 19, 0.08);
+    }
+
+    .qr-dialog__cap {
+      margin: 16px 0 0;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--muted);
+    }
+
+    .qr-dialog__actions {
+      margin-top: 18px;
+      display: flex;
+      justify-content: center;
     }
 
     .footer-import {
@@ -914,9 +1004,9 @@
     <div class="chrome-right">
       <span class="chrome-stat" id="chromeStat">Qwen2.5-14B LoRA</span>
       <div class="chrome-icons">
-        <a class="chrome-icon-link" id="topWechat" href="https://mp.weixin.qq.com/s/F_HvXwEuNDZoH1QKp1vSBg" target="_blank" rel="noopener" aria-label="微信公众号文章" title="微信公众号文章">
+        <button type="button" class="chrome-icon-link" id="topWechat" data-wechat-open aria-label="关注微信公众号「倦默轩」" title="关注公众号「倦默轩」">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.5 4C5.36 4 2 6.84 2 10.35c0 2.01 1.1 3.8 2.82 4.97l-.72 2.15 2.48-1.24c.92.28 1.9.43 2.92.43.33 0 .66-.02.98-.05a6.06 6.06 0 0 1-.28-1.81c0-3.36 3.1-6.08 6.92-6.08.28 0 .56.02.83.05C16.82 5.95 13.49 4 9.5 4ZM7 8.4a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm5 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm4.12 1.82c-3.25 0-5.88 2.22-5.88 4.96s2.63 4.96 5.88 4.96c.8 0 1.56-.14 2.26-.38l1.95.98-.57-1.69A4.78 4.78 0 0 0 22 15.18c0-2.74-2.63-4.96-5.88-4.96Zm-1.92 3.38a.82.82 0 1 1 0 1.64.82.82 0 0 1 0-1.64Zm3.84 0a.82.82 0 1 1 0 1.64.82.82 0 0 1 0-1.64Z"/></svg>
-        </a>
+        </button>
         <a class="chrome-icon-link" id="topGithub" href="https://github.com/YunyueLi/revive-author" target="_blank" rel="noopener" aria-label="GitHub 仓库" title="GitHub">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/></svg>
         </a>
@@ -935,9 +1025,9 @@
         13 部文集 70 万字原文
       </div>
       <div class="track-rail__links" id="railLinks">
-        <a class="icon-text-link" href="https://mp.weixin.qq.com/s/F_HvXwEuNDZoH1QKp1vSBg" target="_blank" rel="noopener" aria-label="微信公众号文章" title="微信公众号文章">
+        <button type="button" class="icon-text-link" data-wechat-open aria-label="关注微信公众号「倦默轩」" title="关注公众号「倦默轩」">
           <svg class="inline-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.5 4C5.36 4 2 6.84 2 10.35c0 2.01 1.1 3.8 2.82 4.97l-.72 2.15 2.48-1.24c.92.28 1.9.43 2.92.43.33 0 .66-.02.98-.05a6.06 6.06 0 0 1-.28-1.81c0-3.36 3.1-6.08 6.92-6.08.28 0 .56.02.83.05C16.82 5.95 13.49 4 9.5 4ZM7 8.4a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm5 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm4.12 1.82c-3.25 0-5.88 2.22-5.88 4.96s2.63 4.96 5.88 4.96c.8 0 1.56-.14 2.26-.38l1.95.98-.57-1.69A4.78 4.78 0 0 0 22 15.18c0-2.74-2.63-4.96-5.88-4.96Zm-1.92 3.38a.82.82 0 1 1 0 1.64.82.82 0 0 1 0-1.64Zm3.84 0a.82.82 0 1 1 0 1.64.82.82 0 0 1 0-1.64Z"/></svg>
-        </a>
+        </button>
         <a class="icon-text-link" href="https://github.com/YunyueLi/revive-author" target="_blank" rel="noopener" aria-label="GitHub">
           <svg class="inline-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/></svg>
         </a>
@@ -988,9 +1078,9 @@
     <footer class="site-footer">
       <span>语料仅限 1936 年以前公有领域正文</span>
       <div class="footer-links">
-        <a class="icon-text-link" id="footerWechat" href="https://mp.weixin.qq.com/s/F_HvXwEuNDZoH1QKp1vSBg" target="_blank" rel="noopener" aria-label="微信公众号文章" title="微信公众号文章">
+        <button type="button" class="icon-text-link" id="footerWechat" data-wechat-open aria-label="关注微信公众号「倦默轩」" title="关注公众号「倦默轩」">
           <svg class="inline-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.5 4C5.36 4 2 6.84 2 10.35c0 2.01 1.1 3.8 2.82 4.97l-.72 2.15 2.48-1.24c.92.28 1.9.43 2.92.43.33 0 .66-.02.98-.05a6.06 6.06 0 0 1-.28-1.81c0-3.36 3.1-6.08 6.92-6.08.28 0 .56.02.83.05C16.82 5.95 13.49 4 9.5 4ZM7 8.4a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm5 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm4.12 1.82c-3.25 0-5.88 2.22-5.88 4.96s2.63 4.96 5.88 4.96c.8 0 1.56-.14 2.26-.38l1.95.98-.57-1.69A4.78 4.78 0 0 0 22 15.18c0-2.74-2.63-4.96-5.88-4.96Zm-1.92 3.38a.82.82 0 1 1 0 1.64.82.82 0 0 1 0-1.64Zm3.84 0a.82.82 0 1 1 0 1.64.82.82 0 0 1 0-1.64Z"/></svg>
-        </a>
+        </button>
         <a class="icon-text-link" id="footerGithub" href="https://github.com/YunyueLi/revive-author" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
           <svg class="inline-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/></svg>
         </a>
@@ -1005,6 +1095,17 @@
     </footer>
     </div>
   </main>
+
+  <dialog class="qr-dialog" id="wechatDialog" aria-label="关注微信公众号">
+    <button type="button" class="qr-dialog__close" id="qrCloseBtn" aria-label="关闭">
+      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="m5 5 10 10M15 5 5 15"/></svg>
+    </button>
+    <img class="qr-dialog__img" id="qrDialogImg" src="./wechat-qr.png" alt="微信公众号二维码" width="236" height="314" loading="lazy" />
+    <p class="qr-dialog__cap" id="qrDialogCap">微信扫码或长按识别，关注公众号「倦默轩」</p>
+    <div class="qr-dialog__actions" id="qrDialogActions">
+      <a class="pill-btn pill-btn--dark pill-btn--sm" id="qrArticleLink" href="https://mp.weixin.qq.com/s/F_HvXwEuNDZoH1QKp1vSBg" target="_blank" rel="noopener">阅读深度实录文章 ↗</a>
+    </div>
+  </dialog>
 
   <script src="./data.js"></script>
   <script>
@@ -1064,6 +1165,8 @@
       share_foot: "13 部公有领域文集 70 万字微调",
       domain: "luxun.ungetsu.net",
       avatar: "./luxun-avatar.jpg",
+      wechat_qr: "./wechat-qr.png",
+      wechat_name: "倦默轩",
       wechat_url: "https://mp.weixin.qq.com/s/F_HvXwEuNDZoH1QKp1vSBg",
       github_url: "https://github.com/YunyueLi/revive-author",
       hf_url: "https://huggingface.co/UNGETSU/revive-author-luxun-qwen2.5-14b-lora",
@@ -1072,6 +1175,37 @@
     function getSite() {
       return Object.assign({}, DEFAULT_SITE, (DATA && DATA.site) || {});
     }
+
+    window.openWechatModal = function () {
+      const s = getSite();
+      const dlg = document.getElementById("wechatDialog");
+      if (s.wechat_qr && dlg && typeof dlg.showModal === "function") {
+        const img = document.getElementById("qrDialogImg");
+        if (img) {
+          img.src = s.wechat_qr;
+          img.alt = s.wechat_name ? `微信公众号「${s.wechat_name}」二维码` : "微信公众号二维码";
+        }
+        const cap = document.getElementById("qrDialogCap");
+        if (cap) {
+          cap.textContent = s.wechat_name
+            ? `微信扫码或长按识别，关注公众号「${s.wechat_name}」`
+            : "微信扫码或长按识别关注公众号";
+        }
+        const actions = document.getElementById("qrDialogActions");
+        const link = document.getElementById("qrArticleLink");
+        if (actions && link) {
+          if (s.wechat_url) {
+            link.href = s.wechat_url;
+            actions.hidden = false;
+          } else {
+            actions.hidden = true;
+          }
+        }
+        dlg.showModal();
+      } else if (s.wechat_url) {
+        window.open(s.wechat_url, "_blank", "noopener");
+      }
+    };
 
     function applySiteBranding() {
       const s = getSite();
@@ -1089,8 +1223,9 @@
       const WX_SVG = '<svg class="inline-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.5 4C5.36 4 2 6.84 2 10.35c0 2.01 1.1 3.8 2.82 4.97l-.72 2.15 2.48-1.24c.92.28 1.9.43 2.92.43.33 0 .66-.02.98-.05a6.06 6.06 0 0 1-.28-1.81c0-3.36 3.1-6.08 6.92-6.08.28 0 .56.02.83.05C16.82 5.95 13.49 4 9.5 4ZM7 8.4a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm5 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm4.12 1.82c-3.25 0-5.88 2.22-5.88 4.96s2.63 4.96 5.88 4.96c.8 0 1.56-.14 2.26-.38l1.95.98-.57-1.69A4.78 4.78 0 0 0 22 15.18c0-2.74-2.63-4.96-5.88-4.96Zm-1.92 3.38a.82.82 0 1 1 0 1.64.82.82 0 0 1 0-1.64Zm3.84 0a.82.82 0 1 1 0 1.64.82.82 0 0 1 0-1.64Z"/></svg>';
       const GH_SVG = '<svg class="inline-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/></svg>';
       const HF_SVG = '<svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="11.5" r="8.2"/><path d="M9 10.2c.4-.8 1.4-.8 1.8 0"/><path d="M13.2 10.2c.4-.8 1.4-.8 1.8 0"/><path d="M9.2 13.8c.8 1.2 1.8 1.8 2.8 1.8s2-.6 2.8-1.8"/><path d="M4.8 15.8c-.9.7-1.1 2-.4 2.8.8.8 2.2.7 3.1-.2l1.1-1.1"/><path d="M19.2 15.8c.9.7 1.1 2 .4 2.8-.8.8-2.2.7-3.1-.2l-1.1-1.1"/></svg>';
+      const hasWechat = !!(s.wechat_qr || s.wechat_url);
       const tw = document.getElementById("topWechat");
-      if (tw) { tw.href = s.wechat_url || "#"; tw.hidden = !s.wechat_url; }
+      if (tw) { tw.hidden = !hasWechat; }
       const tg = document.getElementById("topGithub");
       if (tg) { tg.href = s.github_url || "#"; tg.hidden = !s.github_url; }
       const th = document.getElementById("topHf");
@@ -1098,13 +1233,13 @@
       const railLinks = document.getElementById("railLinks");
       if (railLinks) {
         const parts = [];
-        if (s.wechat_url) parts.push(`<a class="icon-text-link" href="${escapeHtml(s.wechat_url)}" target="_blank" rel="noopener" aria-label="微信公众号文章" title="微信公众号文章">${WX_SVG}</a>`);
+        if (hasWechat) parts.push(`<button type="button" class="icon-text-link" onclick="openWechatModal()" aria-label="关注公众号" title="关注公众号">${WX_SVG}</button>`);
         if (s.github_url) parts.push(`<a class="icon-text-link" href="${escapeHtml(s.github_url)}" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">${GH_SVG}</a>`);
         if (s.hf_url) parts.push(`<a class="icon-text-link" href="${escapeHtml(s.hf_url)}" target="_blank" rel="noopener" aria-label="Hugging Face" title="Hugging Face">${HF_SVG}</a>`);
         railLinks.innerHTML = parts.join("");
       }
       const fw = document.getElementById("footerWechat");
-      if (fw) { fw.href = s.wechat_url || "#"; fw.hidden = !s.wechat_url; }
+      if (fw) { fw.hidden = !hasWechat; }
       const fg = document.getElementById("footerGithub");
       if (fg) { fg.href = s.github_url || "#"; fg.hidden = !s.github_url; }
       const fh = document.getElementById("footerHf");
@@ -1201,7 +1336,7 @@
               <button type="button" class="pill-btn pill-btn--obsidian-ghost" onclick="switchTab('modern')">查看 2026 命题</button>
             </div>
             <div class="score-plate__links">
-              ${getSite().wechat_url ? `<a class="icon-text-link" href="${escapeHtml(getSite().wechat_url)}" target="_blank" rel="noopener" aria-label="微信公众号文章" title="微信公众号文章"><svg class="inline-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.5 4C5.36 4 2 6.84 2 10.35c0 2.01 1.1 3.8 2.82 4.97l-.72 2.15 2.48-1.24c.92.28 1.9.43 2.92.43.33 0 .66-.02.98-.05a6.06 6.06 0 0 1-.28-1.81c0-3.36 3.1-6.08 6.92-6.08.28 0 .56.02.83.05C16.82 5.95 13.49 4 9.5 4ZM7 8.4a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm5 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm4.12 1.82c-3.25 0-5.88 2.22-5.88 4.96s2.63 4.96 5.88 4.96c.8 0 1.56-.14 2.26-.38l1.95.98-.57-1.69A4.78 4.78 0 0 0 22 15.18c0-2.74-2.63-4.96-5.88-4.96Zm-1.92 3.38a.82.82 0 1 1 0 1.64.82.82 0 0 1 0-1.64Zm3.84 0a.82.82 0 1 1 0 1.64.82.82 0 0 1 0-1.64Z"/></svg><span>公众号文章</span></a>` : ""}
+              ${(getSite().wechat_qr || getSite().wechat_url) ? `<button type="button" class="icon-text-link" onclick="openWechatModal()" aria-label="关注公众号" title="关注公众号"><svg class="inline-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.5 4C5.36 4 2 6.84 2 10.35c0 2.01 1.1 3.8 2.82 4.97l-.72 2.15 2.48-1.24c.92.28 1.9.43 2.92.43.33 0 .66-.02.98-.05a6.06 6.06 0 0 1-.28-1.81c0-3.36 3.1-6.08 6.92-6.08.28 0 .56.02.83.05C16.82 5.95 13.49 4 9.5 4ZM7 8.4a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm5 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm4.12 1.82c-3.25 0-5.88 2.22-5.88 4.96s2.63 4.96 5.88 4.96c.8 0 1.56-.14 2.26-.38l1.95.98-.57-1.69A4.78 4.78 0 0 0 22 15.18c0-2.74-2.63-4.96-5.88-4.96Zm-1.92 3.38a.82.82 0 1 1 0 1.64.82.82 0 0 1 0-1.64Zm3.84 0a.82.82 0 1 1 0 1.64.82.82 0 0 1 0-1.64Z"/></svg><span>关注公众号</span></button>` : ""}
               ${getSite().github_url ? `<a class="icon-text-link" href="${escapeHtml(getSite().github_url)}" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg class="inline-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/></svg><span>GitHub</span></a>` : ""}
               ${getSite().hf_url ? `<a class="icon-text-link" href="${escapeHtml(getSite().hf_url)}" target="_blank" rel="noopener" aria-label="Hugging Face" title="Hugging Face"><svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="11.5" r="8.2"/><path d="M9 10.2c.4-.8 1.4-.8 1.8 0"/><path d="M13.2 10.2c.4-.8 1.4-.8 1.8 0"/><path d="M9.2 13.8c.8 1.2 1.8 1.8 2.8 1.8s2-.6 2.8-1.8"/><path d="M4.8 15.8c-.9.7-1.1 2-.4 2.8.8.8 2.2.7 3.1-.2l1.1-1.1"/><path d="M19.2 15.8c.9.7 1.1 2 .4 2.8-.8.8-2.2.7-3.1-.2l-1.1-1.1"/></svg><span>Hugging Face</span></a>` : ""}
             </div>
@@ -1639,6 +1774,18 @@
     });
 
     document.getElementById("btnHome").addEventListener("click", () => switchTab("quiz"));
+
+    document.querySelectorAll("[data-wechat-open]").forEach((el) => {
+      el.addEventListener("click", () => window.openWechatModal());
+    });
+
+    const wechatDialog = document.getElementById("wechatDialog");
+    if (wechatDialog) {
+      document.getElementById("qrCloseBtn")?.addEventListener("click", () => wechatDialog.close());
+      wechatDialog.addEventListener("click", (e) => {
+        if (e.target === wechatDialog) wechatDialog.close();
+      });
+    }
 
     document.getElementById("jsonFileInput").addEventListener("change", (e) => {
       const file = e.target.files[0];
