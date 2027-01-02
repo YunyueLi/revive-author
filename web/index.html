@@ -947,6 +947,11 @@
     }
     .footer-import:hover { color: var(--ink); }
 
+    #view-quiz,
+    #view-modern {
+      min-height: 760px;
+    }
+
     @media (max-width: 1240px) {
       .track-rail { display: none; }
       .canvas { padding: calc(var(--chrome-h) + 40px) 28px 88px; }
@@ -955,6 +960,7 @@
 
     @media (max-width: 880px) {
       .canvas { padding: calc(var(--chrome-h) + 28px) 16px 68px; }
+      #view-quiz, #view-modern { min-height: 920px; }
       .plates { grid-template-columns: 1fr; gap: 16px; }
       .plate { padding: 24px 20px 22px; border-radius: 22px; }
       .prompt-band { padding: 20px 18px; border-radius: 22px; }
